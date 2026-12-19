@@ -31,8 +31,13 @@ builder.Services.AddSingleton<IDbConnectionFactory>(new MySqlConnectionFactory(c
 builder.Services.AddScoped<IUserRepository, UserRepository>();
 builder.Services.AddScoped<IJobRepository, JobRepository>();
 builder.Services.AddScoped<IJobService, JobService>();
+builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+builder.Services.AddScoped<ISiteRepository, SiteRepository>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<ISiteService, SiteService>();
 
 // ---- Controllers, with validation errors in our standard error shape ----
 builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>

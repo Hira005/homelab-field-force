@@ -15,6 +15,10 @@ public interface IJobService
     Task<JobResponse> UpdateAsync(int id, UpdateJobRequest request);
     Task DeleteAsync(int id);
     Task<JobResponse> AssignAsync(int id, AssignRequest request, int userId);
+    Task<JobResponse> StartAsync(int id, int userId);
+    Task<JobResponse> CompleteAsync(int id, int userId);
+    Task<JobResponse> FailAsync(int id, FailRequest request, int userId);
+    Task<List<JobHistoryEntry>> HistoryAsync(int id);
 }
 
 /// <summary>The job rules. The controller only passes data in and out.</summary>
@@ -109,6 +113,69 @@ public class JobService : IJobService
         if (!saved) throw new AppException(409, ConflictMessage);
 
         return JobResponse.From(await GetOrThrowAsync(id));
+    }
+
+        public async Task<JobResponse> StartAsync(int id, int userId)
+    {
+        var job = await GetOwnJobAsync(id, userId);
+        EnsureCanMove(job, JobStatus.Started, "started");
+        await ChangeStatusAsync(job, JobStatus.Started, null, userId, "Started on site");
+        return JobResponse.From(await GetOrThrowAsync(id));
+    }
+
+    public async Task<JobResponse> CompleteAsync(int id, int userId)
+    {
+        var job = await GetOwnJobAsync(id, userId);
+        EnsureCanMove(job, JobStatus.Completed, "completed");
+
+        // A job can only be completed once its visit report is saved.
+        if (!await _jobs.ReportExistsAsync(id))
+            throw Fail.Conflict("Save the visit report before completing the job.");
+
+        await ChangeStatusAsync(job, JobStatus.Completed, null, userId, "Completed");
+        return JobResponse.From(await GetOrThrowAsync(id));
+    }
+
+    public async Task<JobResponse> FailAsync(int id, FailRequest request, int userId)
+    {
+        var reason = (request.Reason ?? "").Trim();
+        if (reason.Length == 0)
+            throw Fail.Validation("reason", "A reason is required");
+        if (reason.Length > 255)
+            throw Fail.Validation("reason", "The reason must be 255 characters or fewer");
+
+        var job = await GetOwnJobAsync(id, userId);
+        EnsureCanMove(job, JobStatus.Failed, "marked as failed");
+        await ChangeStatusAsync(job, JobStatus.Failed, reason, userId, reason);
+        return JobResponse.From(await GetOrThrowAsync(id));
+    }
+
+    public async Task<List<JobHistoryEntry>> HistoryAsync(int id)
+    {
+        await GetOrThrowAsync(id);
+        return await _jobs.GetHistoryAsync(id);
+    }
+
+    // A technician can only change a job that is assigned to them.
+    private async Task<Job> GetOwnJobAsync(int id, int userId)
+    {
+        var job = await GetOrThrowAsync(id);
+        if (job.AssignedTo != userId)
+            throw new AppException(403, "This job is not assigned to you");
+        return job;
+    }
+
+    // The one place that applies the status rules (see JobStatus.CanMove).
+    private static void EnsureCanMove(Job job, string target, string verb)
+    {
+        if (!JobStatus.CanMove(job.Status, target))
+            throw Fail.Conflict($"A {job.Status} job cannot be {verb}.");
+    }
+
+    private async Task ChangeStatusAsync(Job job, string target, string? failureReason, int userId, string note)
+    {
+        var saved = await _jobs.ChangeStatusAsync(job.Id, job.Status, target, failureReason, userId, note);
+        if (!saved) throw new AppException(409, ConflictMessage);   // someone changed it at the same moment
     }
 
     // ---------- helpers ----------

@@ -16,6 +16,8 @@ public interface IJobRepository
     Task<bool> AssignAsync(int jobId, int staffId, int expectedVersion, string oldStatus, int userId, string note);
     Task<bool> ChangeStatusAsync(int jobId, string oldStatus, string newStatus, string? failureReason, int userId, string? note);
     Task<bool> DeleteAsync(int id);
+    Task<bool> ReportExistsAsync(int jobId);
+    Task<List<JobHistoryEntry>> GetHistoryAsync(int jobId);
 }
 
 /// <summary>All SQL for jobs lives here, and only here.</summary>
@@ -178,6 +180,27 @@ public class JobRepository : IJobRepository
         return true;
     }
 
+        public async Task<bool> ReportExistsAsync(int jobId)
+    {
+        using var connection = _factory.CreateConnection();
+        var count = await connection.ExecuteScalarAsync<int>(
+            "SELECT COUNT(*) FROM job_reports WHERE job_id = @JobId", new { JobId = jobId });
+        return count > 0;
+    }
+
+    public async Task<List<JobHistoryEntry>> GetHistoryAsync(int jobId)
+    {
+        using var connection = _factory.CreateConnection();
+        var rows = await connection.QueryAsync<JobHistoryEntry>(@"
+            SELECT h.old_status, h.new_status, u.full_name AS changed_by, h.changed_at, h.note
+            FROM job_status_history h
+            JOIN users u ON u.id = h.changed_by
+            WHERE h.job_id = @JobId
+            ORDER BY h.changed_at, h.id",
+            new { JobId = jobId });
+        return rows.ToList();
+    }
+    
     // History rows are only ever added, never changed or deleted (except when a whole job is deleted).
     private static Task AddHistoryAsync(IDbConnection connection, IDbTransaction tx, int jobId,
         string? oldStatus, string newStatus, int userId, string? note) =>

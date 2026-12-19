@@ -29,6 +29,8 @@ if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
 // ---- Dependency injection: each layer depends on an interface ----
 builder.Services.AddSingleton<IDbConnectionFactory>(new MySqlConnectionFactory(connectionString));
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<IJobRepository, JobRepository>();
+builder.Services.AddScoped<IJobService, JobService>();
 builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
 builder.Services.AddScoped<ISiteRepository, SiteRepository>();
 builder.Services.AddSingleton<ITokenService, TokenService>();

@@ -3,6 +3,7 @@ using HomeLab.Api.Middleware;
 using HomeLab.Api.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using HomeLab.Api.Models;
 
 namespace HomeLab.Api.Controllers;
 
@@ -83,5 +84,37 @@ public class JobsController : ControllerBase
     public async Task<ActionResult<JobResponse>> Assign(int id, AssignRequest request)
     {
         return Ok(await _jobs.AssignAsync(id, request, CurrentUserId));
+    }
+
+        /// <summary>The technician arrives and starts the job (only from assigned).</summary>
+    [HttpPost("{id:int}/start")]
+    [Authorize(Roles = "field_staff")]
+    public async Task<ActionResult<JobResponse>> StartJob(int id)
+    {
+        return Ok(await _jobs.StartAsync(id, CurrentUserId));
+    }
+
+    /// <summary>Finish the job (only from started, and only after the report is saved).</summary>
+    [HttpPost("{id:int}/complete")]
+    [Authorize(Roles = "field_staff")]
+    public async Task<ActionResult<JobResponse>> CompleteJob(int id)
+    {
+        return Ok(await _jobs.CompleteAsync(id, CurrentUserId));
+    }
+
+    /// <summary>The visit could not be done (only from started, a reason is required).</summary>
+    [HttpPost("{id:int}/fail")]
+    [Authorize(Roles = "field_staff")]
+    public async Task<ActionResult<JobResponse>> FailJob(int id, FailRequest request)
+    {
+        return Ok(await _jobs.FailAsync(id, request, CurrentUserId));
+    }
+
+    /// <summary>Every status change of this job, oldest first.</summary>
+    [HttpGet("{id:int}/history")]
+    [Authorize(Roles = "admin,planner")]
+    public async Task<ActionResult<List<JobHistoryEntry>>> History(int id)
+    {
+        return Ok(await _jobs.HistoryAsync(id));
     }
 }

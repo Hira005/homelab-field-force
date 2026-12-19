@@ -29,8 +29,13 @@ if (string.IsNullOrWhiteSpace(jwtKey) || jwtKey.Length < 32)
 // ---- Dependency injection: each layer depends on an interface ----
 builder.Services.AddSingleton<IDbConnectionFactory>(new MySqlConnectionFactory(connectionString));
 builder.Services.AddScoped<IUserRepository, UserRepository>();
+builder.Services.AddScoped<ICustomerRepository, CustomerRepository>();
+builder.Services.AddScoped<ISiteRepository, SiteRepository>();
 builder.Services.AddSingleton<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IUserService, UserService>();
+builder.Services.AddScoped<ICustomerService, CustomerService>();
+builder.Services.AddScoped<ISiteService, SiteService>();
 
 // ---- Controllers, with validation errors in our standard error shape ----
 builder.Services.AddControllers().ConfigureApiBehaviorOptions(options =>

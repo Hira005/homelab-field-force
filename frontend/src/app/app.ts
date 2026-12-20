@@ -1,28 +1,26 @@
 import { Component } from '@angular/core';
-import {
-  RouterOutlet,
-  RouterLink,
-  RouterLinkActive,
-  NavigationEnd,
-  Router
-} from '@angular/router';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet, NavigationEnd } from '@angular/router';
 import { filter } from 'rxjs';
 
 @Component({
-  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   selector: 'app-root',
-  styleUrl: './app.css',
+  imports: [RouterOutlet, RouterLink, RouterLinkActive],
   templateUrl: './app.html',
+  styleUrl: './app.css'
 })
 export class App {
   currentPage = 'Dashboard';
-
   constructor(private router: Router) {
-    this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe(() => {
-        this.currentPage =
-          this.router.url === '/staff' ? 'Staff' : 'Dashboard';
-      });
+    this.updateTitle();
+    this.router.events.pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe(() => this.updateTitle());
+  }
+  private updateTitle(): void {
+    const path = this.router.url.split('?')[0].replace('/', '');
+    const titles: Record<string, string> = {
+      '': 'Dashboard', staff: 'Staff', patients: 'Patients', sites: 'Sites',
+      jobs: 'Jobs & Visits', schedule: 'Schedule', history: 'Job History'
+    };
+    this.currentPage = titles[path] ?? 'Dashboard';
   }
 }

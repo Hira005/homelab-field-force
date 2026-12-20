@@ -1,104 +1,26 @@
 <div class="app-layout">
-
-  <!-- Sidebar -->
   <aside class="sidebar">
-    <div class="brand">
-      <div class="brand-icon">H</div>
-      <div>
-        <h2>HomeLab</h2>
-        <p>Office Portal</p>
-      </div>
-    </div>
-
+    <a class="brand" routerLink="/">
+      <span class="brand-icon">H</span>
+      <span><strong>HomeLab</strong><small>OFFICE PORTAL</small></span>
+    </a>
     <div class="nav-section">
       <p class="nav-heading">WORKSPACE</p>
-
-      <a class="nav-item"
-         routerLink="/"
-         routerLinkActive="active"
-         [routerLinkActiveOptions]="{ exact: true }">
-        Dashboard
-      </a>
-
-      <a class="nav-item"
-         routerLink="/staff"
-         routerLinkActive="active">
-        Staff
-      </a>
-
-      <a class="nav-item">Patients</a>
-      <a class="nav-item">Sites</a>
-      <a class="nav-item">Jobs & Visits</a>
+      <a class="nav-item" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}"><span>▦</span> Dashboard</a>
+      <a class="nav-item" routerLink="/staff" routerLinkActive="active"><span>♙</span> Staff</a>
+      <a class="nav-item" routerLink="/patients" routerLinkActive="active"><span>♡</span> Patients</a>
+      <a class="nav-item" routerLink="/sites" routerLinkActive="active"><span>⌖</span> Sites</a>
+      <a class="nav-item" routerLink="/jobs" routerLinkActive="active"><span>▤</span> Jobs & Visits</a>
+      <a class="nav-item" routerLink="/schedule" routerLinkActive="active"><span>▦</span> Schedule</a>
+      <a class="nav-item" routerLink="/history" routerLinkActive="active"><span>◷</span> Job History</a>
     </div>
-
-    <div class="sidebar-footer">
-      <p>HomeLab Management</p>
-      <small>Office Portal v1.0</small>
-    </div>
+    <div class="sidebar-footer"><strong>HomeLab Management</strong><small>Office Portal · Demo mode</small></div>
   </aside>
-
-  <!-- Main Area -->
-  <div class="main-area">
-
-    <!-- Topbar -->
+  <section class="main-area">
     <header class="topbar">
-      <div>
-        <h2>{{ currentPage }}</h2>
-        <p>Welcome to HomeLab Office</p>
-      </div>
-
-      <div class="profile">
-        <div class="avatar">A</div>
-        <div>
-          <strong>Admin</strong>
-          <small>Office Manager</small>
-        </div>
-      </div>
+      <div><p class="eyebrow">HOMELAB / OFFICE</p><h2>{{ currentPage }}</h2></div>
+      <div class="profile"><span class="avatar">A</span><span><strong>Admin User</strong><small>Administrator</small></span></div>
     </header>
-
-    <!-- Page Content -->
-    <main class="page-content">
-
-      @if (currentPage === 'Dashboard') {
-        <section class="welcome-section">
-          <h1>Good morning, Admin!</h1>
-          <p>Here's what's happening with your home visits.</p>
-        </section>
-
-        <section class="stats-grid">
-          <div class="stat-card">
-            <p>Total Patients</p>
-            <h2>120</h2>
-            <small>Registered patients</small>
-          </div>
-
-          <div class="stat-card">
-            <p>Total Staff</p>
-            <h2>18</h2>
-            <small>Available team members</small>
-          </div>
-
-          <div class="stat-card">
-            <p>Today's Visits</p>
-            <h2>24</h2>
-            <small>Scheduled home visits</small>
-          </div>
-
-          <div class="stat-card">
-            <p>Pending Visits</p>
-            <h2>7</h2>
-            <small>Awaiting completion</small>
-          </div>
-        </section>
-
-        <section class="recent-section">
-          <h2>Recent Activity</h2>
-          <p>Your recent office activity will appear here.</p>
-        </section>
-      }
-
-      <router-outlet />
-
-    </main>
-  </div>
+    <main class="page-content"><router-outlet /></main>
+  </section>
 </div>

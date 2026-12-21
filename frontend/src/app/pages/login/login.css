@@ -1,0 +1,40 @@
+:host { display:block; min-height:100vh; }
+.login-page { min-height:100vh; display:grid; grid-template-columns:1fr 1fr; background:#fff; color:#172033; font-family:inherit; }
+.welcome-panel { position:relative; overflow:hidden; display:flex; align-items:center; padding:64px 11%; background:linear-gradient(145deg,#102b49,#174b70); color:#fff; }
+.welcome-content { position:relative; z-index:2; width:100%; }
+.brand { display:flex; align-items:center; gap:13px; }
+.brand-icon { width:44px; height:44px; display:grid; place-items:center; border-radius:13px; background:#fff; color:#174b70; font-size:24px; font-weight:800; }
+.brand strong,.mobile-brand strong { display:block; font-size:22px; letter-spacing:-.5px; }
+.brand small { display:block; margin-top:3px; color:#c4d7e6; font-size:9px; letter-spacing:2px; }
+.welcome-text { margin-top:115px; max-width:480px; }
+.welcome-label,.eyebrow { color:#8dbbd6; font-size:11px; font-weight:700; letter-spacing:2px; }
+.welcome-text h1 { margin:20px 0; font-size:clamp(36px,4vw,54px); line-height:1.15; letter-spacing:-1.8px; }
+.welcome-text p { max-width:400px; color:#d1dfeb; font-size:15px; line-height:1.9; }
+.welcome-footer { display:flex; align-items:center; gap:10px; margin-top:100px; color:#d1dfeb; font-size:12px; }
+.status-dot { width:8px; height:8px; border-radius:50%; background:#69d6a0; }
+.decor-circle { position:absolute; border:1px solid rgba(255,255,255,.09); border-radius:50%; }
+.circle-one { width:430px; height:430px; right:-170px; top:10%; }
+.circle-two { width:300px; height:300px; right:-100px; top:19%; }
+.form-panel { display:flex; justify-content:center; align-items:center; padding:50px 30px; }
+.login-card { width:100%; max-width:410px; }
+.mobile-brand { display:none; }
+.form-heading { margin-bottom:38px; }
+.form-heading .eyebrow { color:#397ca4; }
+.form-heading h2 { margin:13px 0 10px; color:#172033; font-size:30px; letter-spacing:-1px; }
+.form-heading p { margin:0; color:#788395; font-size:14px; line-height:1.7; }
+.form-group { margin-bottom:23px; }
+.form-group label { display:block; margin-bottom:9px; color:#263449; font-size:13px; font-weight:650; }
+.form-group input { width:100%; height:49px; box-sizing:border-box; padding:0 15px; border:1px solid #dce3eb; border-radius:8px; outline:none; background:#fff; color:#172033; font:inherit; font-size:13px; transition:border-color .2s,box-shadow .2s; }
+.form-group input::placeholder { color:#a4adba; }
+.form-group input:focus { border-color:#397ca4; box-shadow:0 0 0 3px rgba(57,124,164,.11); }
+.password-field { position:relative; }
+.password-field input { padding-right:65px; }
+.password-toggle { position:absolute; right:13px; top:50%; transform:translateY(-50%); border:0; background:none; color:#397ca4; font-size:12px; font-weight:650; cursor:pointer; }
+.login-button { width:100%; height:50px; display:flex; align-items:center; justify-content:center; gap:12px; margin-top:30px; border:0; border-radius:8px; background:#174b70; color:#fff; font-size:14px; font-weight:650; cursor:pointer; transition:background .2s,transform .2s; }
+.login-button:hover { background:#103956; transform:translateY(-1px); }
+.login-button span { font-size:19px; }
+.status-message { margin-top:15px; padding:11px; border-radius:7px; background:#eef5f9; color:#245674; font-size:12px; line-height:1.6; }
+.security-note { display:flex; justify-content:center; align-items:center; gap:8px; margin-top:35px; color:#8792a1; font-size:11px; }
+.copyright { margin-top:65px; color:#a0a8b3; text-align:center; font-size:11px; }
+@media(max-width:850px) { .login-page { grid-template-columns:1fr; } .welcome-panel { display:none; } .form-panel { min-height:100vh; padding:35px 24px; } .mobile-brand { display:flex; align-items:center; gap:12px; margin-bottom:65px; } .mobile-brand .brand-icon { background:#174b70; color:#fff; } .form-heading h2 { font-size:27px; } }
+@media(max-width:420px) { .form-panel { padding:25px 20px; } .mobile-brand { margin-bottom:50px; } .form-heading h2 { font-size:24px; } }

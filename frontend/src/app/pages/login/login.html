@@ -1,0 +1,67 @@
+<div class="login-page">
+  <section class="welcome-panel">
+    <div class="welcome-content">
+      <div class="brand">
+        <span class="brand-icon">H</span>
+        <div>
+          <strong>HomeLab</strong>
+          <small>MANAGEMENT SYSTEM</small>
+        </div>
+      </div>
+
+      <div class="welcome-text">
+        <span class="welcome-label">OFFICE MANAGEMENT PORTAL</span>
+        <h1>Better coordination.<br>Better care.</h1>
+        <p>Manage your staff, patients, sites and field operations from one centralized workspace.</p>
+      </div>
+
+      <div class="welcome-footer">
+        <span class="status-dot"></span>
+        Centralized operations management
+      </div>
+    </div>
+    <div class="decor-circle circle-one"></div>
+    <div class="decor-circle circle-two"></div>
+  </section>
+
+  <section class="form-panel">
+    <div class="login-card">
+      <div class="mobile-brand">
+        <span class="brand-icon">H</span>
+        <strong>HomeLab</strong>
+      </div>
+
+      <div class="form-heading">
+        <span class="eyebrow">WELCOME BACK</span>
+        <h2>Sign in to your account</h2>
+        <p>Enter your credentials to access the office portal.</p>
+      </div>
+
+      <form (submit)="onSubmit($event)">
+        <div class="form-group">
+          <label for="email">Email address</label>
+          <input id="email" type="email" placeholder="name@example.com" autocomplete="username" required>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password</label>
+          <div class="password-field">
+            <input id="password" [type]="showPassword ? 'text' : 'password'" placeholder="Enter your password" autocomplete="current-password" required>
+            <button type="button" class="password-toggle" (click)="togglePassword()" [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
+              {{ showPassword ? 'Hide' : 'Show' }}
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="login-button">Sign in <span>→</span></button>
+
+        @if (message) {
+          <p class="status-message">{{ message }}</p>
+        }
+      </form>
+
+      <div class="security-note"><span>🔒</span> Secure access to your management workspace</div>
+      <p class="copyright">© 2026 HomeLab Management System</p>
+    </div>
+  </section>
+</div>

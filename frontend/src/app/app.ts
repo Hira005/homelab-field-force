@@ -9,16 +9,21 @@ import { filter } from 'rxjs';
   styleUrl: './app.css'
 })
 export class App {
-  currentPage = 'Dashboard';
+  currentPage = 'Sign in';
+  isLoginPage = false;
+
   constructor(private router: Router) {
     this.updateTitle();
     this.router.events.pipe(filter(event => event instanceof NavigationEnd))
       .subscribe(() => this.updateTitle());
   }
+
   private updateTitle(): void {
     const path = this.router.url.split('?')[0].replace('/', '');
+    this.isLoginPage = path === 'login' || path === '';
     const titles: Record<string, string> = {
-      '': 'Dashboard', staff: 'Staff', patients: 'Patients', sites: 'Sites',
+      '': 'Sign in', login: 'Sign in', dashboard: 'Dashboard',
+      staff: 'Staff', patients: 'Patients', sites: 'Sites',
       jobs: 'Jobs & Visits', schedule: 'Schedule', history: 'Job History'
     };
     this.currentPage = titles[path] ?? 'Dashboard';

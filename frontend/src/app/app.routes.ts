@@ -1,14 +1,17 @@
 import { Routes } from '@angular/router';
 import { Dashboard } from './pages/dashboard/dashboard';
 import { Workspace } from './pages/workspace/workspace';
+import { Login } from './pages/login/login';
 
 export const routes: Routes = [
-  { path: '', component: Dashboard, data: { title: 'Dashboard' } },
+  { path: 'login', component: Login, data: { title: 'Sign in' } },
+  { path: 'dashboard', component: Dashboard, data: { title: 'Dashboard' } },
   { path: 'staff', component: Workspace, data: { page: 'staff' } },
   { path: 'patients', component: Workspace, data: { page: 'patients' } },
   { path: 'sites', component: Workspace, data: { page: 'sites' } },
   { path: 'jobs', component: Workspace, data: { page: 'jobs' } },
   { path: 'schedule', component: Workspace, data: { page: 'schedule' } },
   { path: 'history', component: Workspace, data: { page: 'history' } },
-  { path: '**', redirectTo: '' }
+  { path: '', redirectTo: 'login', pathMatch: 'full' },
+  { path: '**', redirectTo: 'login' }
 ];

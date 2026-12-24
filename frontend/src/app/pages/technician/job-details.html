@@ -1,0 +1,86 @@
+<div class="job-details-page">
+  <header class="page-header">
+    <button
+      type="button"
+      class="back-button"
+      routerLink="/technician"
+    >
+      ← Back to Today's Jobs
+    </button>
+
+    <h1>Job Details</h1>
+    <p>View information about your assigned visit.</p>
+  </header>
+
+  @if (job) {
+    <main class="details-content">
+
+      <section class="details-card">
+        <div class="card-heading">
+          <div>
+            <span class="eyebrow">JOB INFORMATION</span>
+            <h2>{{ job.title }}</h2>
+          </div>
+
+          <span class="status">{{ job.status }}</span>
+        </div>
+
+        <p class="description">{{ job.description }}</p>
+      </section>
+
+      <section class="details-card">
+        <h2>Visit Information</h2>
+
+        <div class="detail-row">
+          <span>Site Address</span>
+          <strong>{{ job.siteAddress }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Scheduled Date</span>
+          <strong>{{ job.date }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Time Window</span>
+          <strong>{{ job.windowStart }} – {{ job.windowEnd }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Priority</span>
+          <strong>{{ job.priority }}</strong>
+        </div>
+      </section>
+
+      <section class="details-card">
+        <h2>Contact Information</h2>
+
+        <div class="detail-row">
+          <span>Contact Name</span>
+          <strong>{{ job.contactName }}</strong>
+        </div>
+
+        <div class="detail-row">
+          <span>Contact Phone</span>
+          <strong>{{ job.contactPhone }}</strong>
+        </div>
+      </section>
+
+    </main>
+  } @else {
+    <main class="details-content">
+      <section class="details-card">
+        <h2>Job Not Found</h2>
+        <p>The requested job does not exist or is unavailable.</p>
+
+        <button
+          type="button"
+          class="back-button"
+          routerLink="/technician"
+        >
+          Back to Today's Jobs
+        </button>
+      </section>
+    </main>
+  }
+</div>

@@ -1,6 +1,4 @@
-
 <div class="technician-page">
-
   <header class="topbar">
     <div class="brand">
       <div class="brand-icon">H</div>
@@ -17,7 +15,6 @@
   </header>
 
   <main class="content">
-
     <section class="welcome-section">
       <div>
         <p class="eyebrow">TECHNICIAN WORKSPACE</p>
@@ -38,12 +35,12 @@
 
       <div class="summary-card">
         <span>Assigned</span>
-        <strong>{{ jobs.length }}</strong>
+        <strong>{{ assignedCount }}</strong>
       </div>
 
       <div class="summary-card">
         <span>Completed</span>
-        <strong>0</strong>
+        <strong> {{ completedCount }}</strong>
       </div>
     </section>
 
@@ -53,41 +50,49 @@
           <h2>Today's Jobs</h2>
           <p>Your assigned visits for today.</p>
         </div>
+
         <span class="job-count">{{ jobs.length }} Jobs</span>
       </div>
 
       <div class="jobs-list">
-
         @for (job of jobs; track job.id) {
           <article class="job-card">
-
             <div class="job-main">
               <div>
-                <span class="job-time">{{ job.time }}</span>
+                <span class="job-time">
+                  {{ job.windowStart }} – {{ job.windowEnd }}
+                </span>
+
                 <h3>{{ job.title }}</h3>
-                <p>{{ job.patient }}</p>
+                <p>{{ job.contactName }}</p>
               </div>
 
-              <span class="priority" [class.high]="job.priority === 'High'">
+              <span
+                class="priority"
+                [class.high]="job.priority === 'high'"
+              >
                 {{ job.priority }}
               </span>
             </div>
 
             <div class="job-address">
               <span>⌖</span>
-              {{ job.address }}
+              {{ job.siteAddress }}
             </div>
 
             <div class="job-footer">
               <span class="status">{{ job.status }}</span>
-              <button type="button">View Details →</button>
-            </div>
 
+              <button
+                type="button"
+                [routerLink]="['/technician/jobs', job.id]"
+              >
+                View Details →
+              </button>
+            </div>
           </article>
         }
-
       </div>
     </section>
-
   </main>
 </div>

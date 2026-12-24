@@ -1,0 +1,101 @@
+
+<div class="staff-page">
+  <div class="page-header">
+    <div>
+      <h1>Staff Management</h1>
+      <p>Manage office staff and field technicians.</p>
+    </div>
+
+    <button class="add-btn" (click)="showForm = !showForm">
+      + Add Staff
+    </button>
+  </div>
+
+  <div class="staff-stats">
+    <div class="stat-card">
+      <span>Total Staff</span>
+      <h2>{{ staffMembers.length }}</h2>
+    </div>
+    <div class="stat-card">
+      <span>Active Staff</span>
+      <h2>{{ activeCount }}</h2>
+    </div>
+    <div class="stat-card">
+      <span>Field Technicians</span>
+      <h2>{{ technicianCount }}</h2>
+    </div>
+  </div>
+
+  @if (showForm) {
+    <div class="form-card">
+      <h2>Add New Staff Member</h2>
+
+      <form (submit)="addStaff($event)">
+        <input
+          type="text"
+          placeholder="Full Name"
+          name="name"
+          required
+          [(ngModel)]="newStaff.name"
+        />
+
+        <input
+          type="email"
+          placeholder="Email Address"
+          name="email"
+          required
+          [(ngModel)]="newStaff.email"
+        />
+
+        <select name="role" [(ngModel)]="newStaff.role">
+          <option value="Planner">Planner</option>
+          <option value="Field Staff">Field Staff</option>
+          <option value="Admin">Admin</option>
+        </select>
+
+        <button type="submit" class="add-btn">Save Staff</button>
+        <button type="button" class="cancel-btn"
+          (click)="showForm = false">Cancel</button>
+      </form>
+    </div>
+  }
+
+  <div class="table-card">
+    <h2>All Staff Members</h2>
+
+    <table>
+      <thead>
+        <tr>
+          <th>Name</th>
+          <th>Email</th>
+          <th>Role</th>
+          <th>Status</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (member of staffMembers; track member.id) {
+          <tr>
+            <td>{{ member.name }}</td>
+            <td>{{ member.email }}</td>
+            <td>{{ member.role }}</td>
+            <td>
+              <span [class.inactive]="!member.active"
+                    class="status">
+                {{ member.active ? 'Active' : 'Inactive' }}
+              </span>
+            </td>
+            <td>
+              <button class="toggle-btn"
+                (click)="toggleStatus(member.id)">
+                {{ member.active ? 'Deactivate' : 'Activate' }}
+              </button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+

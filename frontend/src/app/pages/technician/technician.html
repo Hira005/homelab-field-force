@@ -1,0 +1,93 @@
+
+<div class="technician-page">
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">H</div>
+      <div>
+        <h2>HomeLab</h2>
+        <span>FIELD PORTAL</span>
+      </div>
+    </div>
+
+    <div class="technician-profile">
+      <div class="avatar">T</div>
+      <span>{{ technicianName }}</span>
+    </div>
+  </header>
+
+  <main class="content">
+
+    <section class="welcome-section">
+      <div>
+        <p class="eyebrow">TECHNICIAN WORKSPACE</p>
+        <h1>Good day, {{ technicianName }}!</h1>
+        <p>Here is your work schedule for today.</p>
+      </div>
+
+      <div class="date-card">
+        {{ today | date:'EEEE, dd MMM yyyy' }}
+      </div>
+    </section>
+
+    <section class="summary">
+      <div class="summary-card">
+        <span>Total Jobs</span>
+        <strong>{{ jobs.length }}</strong>
+      </div>
+
+      <div class="summary-card">
+        <span>Assigned</span>
+        <strong>{{ jobs.length }}</strong>
+      </div>
+
+      <div class="summary-card">
+        <span>Completed</span>
+        <strong>0</strong>
+      </div>
+    </section>
+
+    <section class="jobs-section">
+      <div class="section-heading">
+        <div>
+          <h2>Today's Jobs</h2>
+          <p>Your assigned visits for today.</p>
+        </div>
+        <span class="job-count">{{ jobs.length }} Jobs</span>
+      </div>
+
+      <div class="jobs-list">
+
+        @for (job of jobs; track job.id) {
+          <article class="job-card">
+
+            <div class="job-main">
+              <div>
+                <span class="job-time">{{ job.time }}</span>
+                <h3>{{ job.title }}</h3>
+                <p>{{ job.patient }}</p>
+              </div>
+
+              <span class="priority" [class.high]="job.priority === 'High'">
+                {{ job.priority }}
+              </span>
+            </div>
+
+            <div class="job-address">
+              <span>⌖</span>
+              {{ job.address }}
+            </div>
+
+            <div class="job-footer">
+              <span class="status">{{ job.status }}</span>
+              <button type="button">View Details →</button>
+            </div>
+
+          </article>
+        }
+
+      </div>
+    </section>
+
+  </main>
+</div>

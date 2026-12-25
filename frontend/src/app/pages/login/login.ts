@@ -1,7 +1,7 @@
-
-import { Component } from '@angular/core';
+﻿import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
@@ -15,8 +15,12 @@ export class Login {
   password = '';
   showPassword = false;
   message = '';
+  isLoading = false;
 
-  constructor(private router: Router) {}
+  constructor(
+    private router: Router,
+    private authService: AuthService
+  ) {}
 
   togglePassword(): void {
     this.showPassword = !this.showPassword;
@@ -25,11 +29,45 @@ export class Login {
   onSubmit(event: Event): void {
     event.preventDefault();
 
-    // Demo navigation; backend authentication is not connected yet.
-    this.router.navigateByUrl('/dashboard');
-  }
+    if (this.isLoading) return;
 
-  submit(): void {
-    this.router.navigateByUrl('/dashboard');
+    const email = this.email.trim();
+
+    if (!email || !this.password.trim()) {
+      this.message = 'Please enter both email and password.';
+      return;
+    }
+
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      this.message = 'Please enter a valid email address.';
+      return;
+    }
+
+    this.message = '';
+    this.isLoading = true;
+
+    this.authService.login({
+      email,
+      password: this.password
+    }).subscribe({
+      next: (response) => {
+        this.isLoading = false;
+
+        if (response.user.role !== 'admin' && response.user.role !== 'planner') {
+          this.message = 'This account does not have office portal access.';
+          return;
+        }
+
+        sessionStorage.setItem('token', response.token);
+        sessionStorage.setItem('user', JSON.stringify(response.user));
+        this.router.navigateByUrl('/dashboard');
+      },
+      error: (error) => {
+        this.isLoading = false;
+        this.message = error.error?.title
+          || error.error?.message
+          || 'Invalid email or password. Please try again.';
+      }
+    });
   }
 }

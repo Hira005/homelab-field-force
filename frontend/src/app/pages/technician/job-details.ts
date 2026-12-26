@@ -1,5 +1,4 @@
-
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { JobService, Job } from './job.service';
@@ -14,27 +13,22 @@ import { Observable } from 'rxjs';
 })
 export class JobDetails {
   job: Job | undefined;
-
-  isLoading = false;
+  isLoading = true;
   isSaving = false;
-
   errorMessage = '';
   successMessage = '';
-
   failReason = '';
   sampleId = '';
   notes = '';
-
   selectedPhotos: File[] = [];
   selectedSignature: File | null = null;
-
   reportSubmitted = false;
-
   private jobId: number;
 
   constructor(
     private route: ActivatedRoute,
-    private jobService: JobService
+    private jobService: JobService,
+    private cdr: ChangeDetectorRef
   ) {
     this.jobId = Number(this.route.snapshot.paramMap.get('id'));
     this.loadJob();
@@ -44,23 +38,30 @@ export class JobDetails {
     this.isLoading = true;
     this.errorMessage = '';
 
+    if (!Number.isFinite(this.jobId) || this.jobId <= 0) {
+      this.isLoading = false;
+      this.errorMessage = 'Invalid job ID.';
+      return;
+    }
+
     this.jobService.getJobById(this.jobId).subscribe({
-      next: (job) => {
-        this.job = job;
+      next: (response) => {
+        console.log('JOB DETAILS RECEIVED:', response);
+        this.job = response;
         this.isLoading = false;
+        this.cdr.detectChanges();
       },
       error: (error) => {
-        this.errorMessage =
-          error.error?.title || 'Unable to load job details.';
+        console.error('JOB DETAILS ERROR:', error);
+        this.errorMessage = error.error?.title || 'Unable to load job details.';
         this.isLoading = false;
+        this.cdr.detectChanges();
       }
     });
   }
 
   startJob(): void {
-    this.performAction(
-      () => this.jobService.startJob(this.jobId)
-    );
+    this.performAction(() => this.jobService.startJob(this.jobId));
   }
 
   failJob(): void {
@@ -68,12 +69,8 @@ export class JobDetails {
       this.errorMessage = 'Please provide a reason for failing this job.';
       return;
     }
-
-    this.performAction(
-      () => this.jobService.failJob(
-        this.jobId,
-        this.failReason.trim()
-      )
+    this.performAction(() =>
+      this.jobService.failJob(this.jobId, this.failReason.trim())
     );
   }
 
@@ -94,26 +91,19 @@ export class JobDetails {
       this.errorMessage = 'Please enter the sample ID and notes.';
       return;
     }
-
     if (this.selectedPhotos.length === 0) {
       this.errorMessage = 'Please select at least one job photo.';
       return;
     }
-
     if (!this.selectedSignature) {
       this.errorMessage = 'Please select a signature image.';
       return;
     }
 
     const report = new FormData();
-
     report.append('sampleId', this.sampleId.trim());
     report.append('notes', this.notes.trim());
-
-    this.selectedPhotos.forEach(photo => {
-      report.append('photos', photo);
-    });
-
+    this.selectedPhotos.forEach(photo => report.append('photos', photo));
     report.append('signature', this.selectedSignature);
 
     this.isSaving = true;
@@ -125,11 +115,12 @@ export class JobDetails {
         this.isSaving = false;
         this.reportSubmitted = true;
         this.successMessage = 'Job report submitted successfully.';
+        this.cdr.detectChanges();
       },
       error: (error) => {
         this.isSaving = false;
-        this.errorMessage =
-          error.error?.title || 'Unable to submit the job report.';
+        this.errorMessage = error.error?.title || 'Unable to submit the job report.';
+        this.cdr.detectChanges();
       }
     });
   }
@@ -139,10 +130,7 @@ export class JobDetails {
       this.errorMessage = 'Please submit the job report first.';
       return;
     }
-
-    this.performAction(
-      () => this.jobService.completeJob(this.jobId)
-    );
+    this.performAction(() => this.jobService.completeJob(this.jobId));
   }
 
   private performAction(action: () => Observable<void>): void {
@@ -159,8 +147,8 @@ export class JobDetails {
       },
       error: (error) => {
         this.isSaving = false;
-        this.errorMessage =
-          error.error?.title || 'Unable to update job status.';
+        this.errorMessage = error.error?.title || 'Unable to update job status.';
+        this.cdr.detectChanges();
       }
     });
   }

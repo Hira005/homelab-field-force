@@ -1,5 +1,5 @@
 
-import { Component } from '@angular/core';
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { JobService, Job } from './job.service';
@@ -12,9 +12,13 @@ import { JobService, Job } from './job.service';
   styleUrl: './technician.css'
 })
 export class Technician {
-  technicianName = 'Technician';
+  technicianName = JSON.parse(
+  sessionStorage.getItem('user') || '{}'
+).fullName || 'Technician';
+
   onDuty = false;
   isDutyLoading = false;
+
   today = new Date();
 
   jobs: Job[] = [];
@@ -23,7 +27,10 @@ export class Technician {
 
   locationMessage = '';
 
-  constructor(private jobService: JobService) {
+  constructor(
+    private jobService: JobService,
+    private cdr: ChangeDetectorRef
+  ) {
     this.loadJobs();
   }
 
@@ -39,10 +46,13 @@ export class Technician {
         if (!this.onDuty) {
           this.locationMessage = '';
         }
+
+        this.cdr.markForCheck();
       },
       error: () => {
         this.errorMessage = 'Unable to update duty status.';
         this.isDutyLoading = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -73,15 +83,18 @@ export class Technician {
         ).subscribe({
           next: () => {
             this.locationMessage = 'Location shared successfully.';
+            this.cdr.markForCheck();
           },
           error: () => {
             this.locationMessage = 'Unable to send your location.';
+            this.cdr.markForCheck();
           }
         });
       },
       () => {
         this.locationMessage =
           'Location permission was denied or unavailable.';
+        this.cdr.markForCheck();
       }
     );
   }
@@ -100,12 +113,19 @@ export class Technician {
       next: (jobs) => {
         this.jobs = jobs;
         this.isLoading = false;
+
+        console.log('JOBS RECEIVED:', this.jobs);
+        console.log('JOBS COUNT:', this.jobs.length);
+
+        this.cdr.markForCheck();
       },
       error: (error) => {
         this.errorMessage =
           error.error?.title ||
           'Unable to load your jobs. Please try again.';
+
         this.isLoading = false;
+        this.cdr.markForCheck();
       }
     });
   }

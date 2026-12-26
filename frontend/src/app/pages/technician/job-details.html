@@ -1,10 +1,7 @@
+
 <div class="job-details-page">
   <header class="page-header">
-    <button
-      type="button"
-      class="back-button"
-      routerLink="/technician"
-    >
+    <button type="button" class="back-button" routerLink="/technician">
       ← Back to Today's Jobs
     </button>
 
@@ -12,7 +9,23 @@
     <p>View information about your assigned visit.</p>
   </header>
 
-  @if (job) {
+  @if (isLoading) {
+    <main class="details-content">
+      <section class="details-card">
+        <p>Loading job details...</p>
+      </section>
+    </main>
+  } @else if (errorMessage && !job) {
+    <main class="details-content">
+      <section class="details-card">
+        <h2>Unable to Load Job</h2>
+        <p class="error-message">{{ errorMessage }}</p>
+        <button type="button" class="back-button" (click)="loadJob()">
+          Retry
+        </button>
+      </section>
+    </main>
+  } @else if (job) {
     <main class="details-content">
 
       <section class="details-card">
@@ -21,7 +34,6 @@
             <span class="eyebrow">JOB INFORMATION</span>
             <h2>{{ job.title }}</h2>
           </div>
-
           <span class="status">{{ job.status }}</span>
         </div>
 
@@ -66,18 +78,129 @@
         </div>
       </section>
 
+      @if (job.status === 'assigned') {
+        <section class="details-card">
+          <h2>Job Actions</h2>
+          <p>Start this job when you are ready to begin the visit.</p>
+
+          <button
+            type="button"
+            class="action-button"
+            [disabled]="isSaving"
+            (click)="startJob()"
+          >
+            {{ isSaving ? 'Please wait...' : 'Start Job' }}
+          </button>
+        </section>
+      }
+
+      @if (job.status === 'started') {
+        <section class="details-card">
+          <h2>Submit Job Report</h2>
+          <p>Complete the report before marking this job as completed.</p>
+
+          <form (submit)="submitReport($event)">
+            <label for="sampleId">Sample ID</label>
+            <input
+              id="sampleId"
+              type="text"
+              [(ngModel)]="sampleId"
+              name="sampleId"
+              required
+            />
+
+            <label for="notes">Notes</label>
+            <textarea
+              id="notes"
+              [(ngModel)]="notes"
+              name="notes"
+              rows="4"
+              required
+            ></textarea>
+
+            <label for="photos">Job Photos</label>
+            <input
+              id="photos"
+              type="file"
+              accept="image/*"
+              multiple
+              (change)="onPhotosSelected($event)"
+              required
+            />
+
+            <label for="signature">Signature</label>
+            <input
+              id="signature"
+              type="file"
+              accept="image/*"
+              (change)="onSignatureSelected($event)"
+              required
+            />
+
+            <button
+              type="submit"
+              class="action-button"
+              [disabled]="isSaving"
+            >
+              {{ isSaving ? 'Submitting...' : 'Submit Report' }}
+            </button>
+          </form>
+        </section>
+
+        @if (reportSubmitted) {
+          <section class="details-card">
+            <h2>Complete Job</h2>
+            <p>Your report has been submitted successfully.</p>
+
+            <button
+              type="button"
+              class="action-button"
+              [disabled]="isSaving"
+              (click)="completeJob()"
+            >
+              {{ isSaving ? 'Please wait...' : 'Complete Job' }}
+            </button>
+          </section>
+        }
+
+        <section class="details-card">
+          <h2>Mark Job as Failed</h2>
+
+          <label for="failReason">Reason</label>
+          <textarea
+            id="failReason"
+            [(ngModel)]="failReason"
+            name="failReason"
+            rows="3"
+            placeholder="Explain why this job could not be completed."
+          ></textarea>
+
+          <button
+            type="button"
+            class="action-button"
+            [disabled]="isSaving"
+            (click)="failJob()"
+          >
+            Mark as Failed
+          </button>
+        </section>
+      }
+
+      @if (errorMessage) {
+        <p class="error-message">{{ errorMessage }}</p>
+      }
+
+      @if (successMessage) {
+        <p class="success-message">{{ successMessage }}</p>
+      }
+
     </main>
   } @else {
     <main class="details-content">
       <section class="details-card">
         <h2>Job Not Found</h2>
         <p>The requested job does not exist or is unavailable.</p>
-
-        <button
-          type="button"
-          class="back-button"
-          routerLink="/technician"
-        >
+        <button type="button" class="back-button" routerLink="/technician">
           Back to Today's Jobs
         </button>
       </section>

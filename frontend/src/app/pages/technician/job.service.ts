@@ -1,17 +1,27 @@
+
 import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
 
 export interface Job {
   id: number;
   title: string;
   description: string;
+  siteId: number;
   siteAddress: string;
+  latitude: number;
+  longitude: number;
   contactName: string;
   contactPhone: string;
   date: string;
   windowStart: string;
   windowEnd: string;
   priority: 'low' | 'normal' | 'high';
+  assignedTo: number;
+  assignedToName: string;
   status: 'created' | 'assigned' | 'started' | 'completed' | 'failed';
+  failureReason?: string;
+  version: number;
 }
 
 @Injectable({
@@ -19,54 +29,62 @@ export interface Job {
 })
 export class JobService {
 
-  // Temporary demo data. This will later come from GET /api/jobs/mine.
-  private jobs: Job[] = [
-    {
-      id: 1,
-      title: 'Blood Sample Collection',
-      description: 'Collect the required blood sample from the assigned site.',
-      siteAddress: 'Johar Town, Lahore',
-      contactName: 'Contact A',
-      contactPhone: '03000000001',
-      date: '2026-12-24',
-      windowStart: '09:00',
-      windowEnd: '10:00',
-      priority: 'high',
-      status: 'assigned'
-    },
-    {
-      id: 2,
-      title: 'Sample Pickup',
-      description: 'Pick up the prepared sample from the assigned site.',
-      siteAddress: 'Model Town, Lahore',
-      contactName: 'Contact B',
-      contactPhone: '03000000002',
-      date: '2026-12-24',
-      windowStart: '11:30',
-      windowEnd: '12:30',
-      priority: 'normal',
-      status: 'assigned'
-    },
-    {
-      id: 3,
-      title: 'Lab Report Delivery',
-      description: 'Deliver the prepared lab report to the assigned contact.',
-      siteAddress: 'Garden Town, Lahore',
-      contactName: 'Contact C',
-      contactPhone: '03000000003',
-      date: '2026-12-24',
-      windowStart: '14:00',
-      windowEnd: '15:00',
-      priority: 'low',
-      status: 'assigned'
-    }
-  ];
+  private apiUrl = 'http://localhost:5000/api/jobs';
 
-  getJobs(): Job[] {
-    return this.jobs;
+  constructor(private http: HttpClient) {}
+
+  getJobs(date: string): Observable<Job[]> {
+    return this.http.get<Job[]>(`${this.apiUrl}/mine`, {
+      params: { date }
+    });
   }
 
-  getJobById(id: number): Job | undefined {
-    return this.jobs.find(job => job.id === id);
+  getJobById(id: number): Observable<Job> {
+    return this.http.get<Job>(`${this.apiUrl}/${id}`);
   }
+
+  startJob(id: number): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/${id}/start`, {});
+  }
+
+  completeJob(id: number): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/${id}/complete`, {});
+  }
+
+  failJob(id: number, reason: string): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/${id}/fail`, {
+      reason
+    });
+  }
+
+  submitReport(id: number, report: FormData): Observable<void> {
+    return this.http.post<void>(
+      `${this.apiUrl}/${id}/report`,
+      report
+    );
+  }
+
+  updateDuty(onDuty: boolean): Observable<{ onDuty: boolean }> {
+    return this.http.post<{ onDuty: boolean }>(
+      'http://localhost:5000/api/duty',
+      { onDuty }
+    );
+  }
+
+  sendLocation(
+    latitude: number,
+    longitude: number,
+    accuracy: number
+  ): Observable<void> {
+    return this.http.post<void>(
+      'http://localhost:5000/api/locations',
+      {
+        latitude,
+        longitude,
+        accuracy,
+        recordedAt: new Date().toISOString()
+      }
+    );
+  }
+
 }

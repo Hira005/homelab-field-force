@@ -1,11 +1,63 @@
-<section class="welcome"><div><p class="eyebrow">OVERVIEW</p><h1>Good day, Admin</h1><p>Here is what's happening with your home visits.</p></div><span class="date-chip">{{ today }}</span></section>
+﻿<section class="welcome">
+  <div>
+    <p class="eyebrow">OVERVIEW</p>
+    <h1>Good day, Admin</h1>
+    <p>Here is what's happening with your home visits.</p>
+  </div>
+  <span class="date-chip">{{ today }}</span>
+</section>
+
 <section class="metric-grid">
   @for (metric of metrics; track metric.label) {
-    <article class="metric-card"><div class="metric-top"><span>{{ metric.label }}</span><b>{{ metric.icon }}</b></div><h2>{{ metric.value }}</h2><small>{{ metric.note }}</small></article>
+    <article class="metric-card">
+      <div class="metric-top"><span>{{ metric.label }}</span><b>{{ metric.icon }}</b></div>
+      <h2>{{ metric.value }}</h2>
+      <small>{{ metric.note }}</small>
+    </article>
   }
 </section>
-<section class="panel activity-panel"><div class="panel-heading"><div><h2>Today's visit overview</h2><p>Recent scheduled home visits</p></div><span class="live-label">DEMO DATA</span></div>
-  <div class="table-wrap"><table><thead><tr><th>Patient</th><th>Home site</th><th>Time window</th><th>Assigned staff</th><th>Status</th></tr></thead><tbody>
-    @for (visit of visits; track visit.patient) { <tr><td><strong>{{visit.patient}}</strong></td><td>{{visit.address}}</td><td>{{visit.time}}</td><td>{{visit.staff}}</td><td><span class="status" [class.completed]="visit.status==='completed'">{{visit.status}}</span></td></tr> }
-  </tbody></table></div>
+
+<section class="panel activity-panel">
+  <div class="panel-heading">
+    <div>
+      <h2>Today's visit overview</h2>
+      <p>Scheduled home visits</p>
+    </div>
+    <span class="live-label">
+      {{ loading ? 'LOADING' : errorMessage ? 'OFFLINE' : 'LIVE DATA' }}
+    </span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Visit</th>
+          <th>Home site</th>
+          <th>Time window</th>
+          <th>Assigned staff</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        @if (loading) {
+          <tr><td colspan="5">Loading visits...</td></tr>
+        } @else if (errorMessage) {
+          <tr><td colspan="5">{{ errorMessage }}</td></tr>
+        } @else if (visits.length === 0) {
+          <tr><td colspan="5">No visits scheduled for today.</td></tr>
+        } @else {
+          @for (visit of visits; track $index) {
+            <tr>
+              <td><strong>{{ visit.patient }}</strong></td>
+              <td>{{ visit.address }}</td>
+              <td>{{ visit.time }}</td>
+              <td>{{ visit.staff }}</td>
+              <td><span class="status" [class.completed]="visit.status === 'completed'">{{ visit.status }}</span></td>
+            </tr>
+          }
+        }
+      </tbody>
+    </table>
+  </div>
 </section>

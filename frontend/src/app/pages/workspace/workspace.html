@@ -171,7 +171,12 @@
                 class="empty"
                 [attr.colspan]="columns.length + (readOnly ? 0 : 1)"
               >
-                No records found. Add a record or change your search.
+                @if (page === 'schedule') {
+                  <strong>No visits scheduled for today.</strong>
+                  <p>New visits will appear here once they are scheduled.</p>
+                } @else {
+                  No records found. Add a record or change your search.
+                }
               </td>
             </tr>
           }

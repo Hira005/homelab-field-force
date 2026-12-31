@@ -1,4 +1,5 @@
-﻿import { Component, OnInit, inject } from '@angular/core';
+﻿
+import { Component, OnInit, inject, ChangeDetectorRef } from '@angular/core';
 import { DashboardService } from '../../services/dashboard.service';
 import { forkJoin } from 'rxjs';
 
@@ -9,6 +10,7 @@ import { forkJoin } from 'rxjs';
 })
 export class Dashboard implements OnInit {
   private api = inject(DashboardService);
+  private cdr = inject(ChangeDetectorRef);
 
   today = new Date().toLocaleDateString('en', {
     weekday: 'long',
@@ -50,15 +52,31 @@ export class Dashboard implements OnInit {
         const customers = data.customers || [];
         const staff = data.staff || [];
 
-        const unassigned = jobs.filter(
-          (job: any) => !job.assignedTo && !job.assignedToName
-        ).length;
-
         this.metrics = [
-          { label: 'Total Patients', value: String(customers.length), note: 'Registered customers', icon: '♡' },
-          { label: 'Active Staff', value: String(staff.filter((person: any) => person.isActive).length), note: 'Office and field team', icon: '♙' },
-          { label: "Today's Visits", value: String(jobs.length), note: `${data.dashboard.completedToday ?? 0} completed today`, icon: '¤' },
-          { label: 'Unassigned Visits', value: String(unassigned), note: 'Require staff assignment', icon: '◷' }
+          {
+            label: 'Total Patients',
+            value: String(customers.length),
+            note: 'Registered customers',
+            icon: '♡'
+          },
+          {
+            label: 'Active Staff',
+            value: String(staff.filter((person: any) => person.isActive === true).length),
+            note: 'Office and field team',
+            icon: '♙'
+          },
+          {
+            label: "Today's Visits",
+            value: String(jobs.length),
+            note: `${data.dashboard.completedToday ?? 0} completed today`,
+            icon: '¤'
+          },
+          {
+            label: 'Unassigned Visits',
+            value: String(data.dashboard.unassigned ?? 0),
+            note: 'Require staff assignment',
+            icon: '◷'
+          }
         ];
 
         this.visits = jobs.map((job: any) => ({
@@ -70,10 +88,12 @@ export class Dashboard implements OnInit {
         }));
 
         this.loading = false;
+        this.cdr.detectChanges();
       },
       error: (error) => {
         this.errorMessage = 'Could not load dashboard data. Please check the API connection.';
         this.loading = false;
+        this.cdr.detectChanges();
         console.error('Dashboard API error:', error);
       }
     });

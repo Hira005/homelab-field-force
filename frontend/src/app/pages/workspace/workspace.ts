@@ -1,4 +1,5 @@
-﻿import { Component } from '@angular/core';
+﻿
+import { Component, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
@@ -107,7 +108,8 @@ export class Workspace {
 
   constructor(
     route: ActivatedRoute,
-    private api: OfficeApiService
+    private api: OfficeApiService,
+    private cdr: ChangeDetectorRef
   ) {
     route.data.subscribe(data => this.loadPage(data['page'] ?? 'staff'));
   }
@@ -119,7 +121,11 @@ export class Workspace {
 
     this.title = config.title;
     this.description = config.description;
-    this.fields = config.fields.map(field => ({ ...field, options: [...(field.options ?? [])] }));
+    this.fields = config.fields.map(field => ({
+      ...field,
+      options: [...(field.options ?? [])]
+    }));
+
     this.readOnly = !!config.readOnly;
     this.query = '';
     this.filterValue = 'all';
@@ -147,10 +153,15 @@ export class Workspace {
     request.subscribe({
       next: (data: any[]) => {
         this.rows = (data ?? []).map(item => {
-          const row: any = { ...item, id: item.id ?? item.Id };
+          const row: any = {
+            ...item,
+            id: item.id ?? item.Id
+          };
 
           if (this.page === 'staff') {
-            row.isActive = (item.isActive ?? item.IsActive) ? 'Active' : 'Inactive';
+            row.isActive = (item.isActive ?? item.IsActive)
+              ? 'Active'
+              : 'Inactive';
           }
 
           return row as Row;
@@ -158,12 +169,14 @@ export class Workspace {
 
         this.loading = false;
         this.applyFilter();
+        this.cdr.detectChanges();
       },
       error: error => {
         this.loading = false;
         this.rows = [];
         this.applyFilter();
         this.showApiError(error);
+        this.cdr.detectChanges();
       }
     });
   }
@@ -191,12 +204,14 @@ export class Workspace {
 
         this.loading = false;
         this.applyFilter();
+        this.cdr.detectChanges();
       },
       error: error => {
         this.loading = false;
         this.rows = [];
         this.applyFilter();
         this.showApiError(error);
+        this.cdr.detectChanges();
       }
     });
   }
@@ -211,6 +226,7 @@ export class Workspace {
           this.rows = [];
           this.loading = false;
           this.applyFilter();
+          this.cdr.detectChanges();
           return;
         }
 
@@ -230,7 +246,7 @@ export class Workspace {
             histories.forEach((entries, index) => {
               const jobId = jobs[index].id ?? jobs[index].Id;
 
-              entries.forEach((entry: any, entryIndex: number) => {
+              entries.forEach((entry: any) => {
                 result.push({
                   id: result.length + 1,
                   jobId,
@@ -246,10 +262,12 @@ export class Workspace {
             this.rows = result;
             this.loading = false;
             this.applyFilter();
+            this.cdr.detectChanges();
           },
           error: error => {
             this.loading = false;
             this.showApiError(error);
+            this.cdr.detectChanges();
           }
         });
       },
@@ -258,6 +276,7 @@ export class Workspace {
         this.rows = [];
         this.applyFilter();
         this.showApiError(error);
+        this.cdr.detectChanges();
       }
     });
   }
@@ -265,7 +284,9 @@ export class Workspace {
   private formatDate(value: any): string {
     if (!value) return '';
     const date = new Date(value);
-    return Number.isNaN(date.getTime()) ? String(value) : date.toLocaleString();
+    return Number.isNaN(date.getTime())
+      ? String(value)
+      : date.toLocaleString();
   }
 
   private showApiError(error: any): void {
@@ -279,12 +300,16 @@ export class Workspace {
       return ['jobId', 'oldStatus', 'newStatus', 'changedBy', 'changedAt', 'note'];
     }
 
-    if (this.page === 'schedule') {
-      return ['title', 'siteAddress', 'date', 'windowStart', 'windowEnd', 'assignedToName', 'status'];
-    }
-
-    if (this.page === 'jobs') {
-      return ['title', 'siteAddress', 'date', 'windowStart', 'windowEnd', 'assignedToName', 'status'];
+    if (this.page === 'schedule' || this.page === 'jobs') {
+      return [
+        'title',
+        'siteAddress',
+        'date',
+        'windowStart',
+        'windowEnd',
+        'assignedToName',
+        'status'
+      ];
     }
 
     return this.fields.map(field => field.key);
@@ -318,12 +343,16 @@ export class Workspace {
 
   optionLabel(key: string, value: string): string {
     if (key === 'siteId') {
-      const site = this.sites.find(item => String(item.id ?? item.Id) === value);
+      const site = this.sites.find(
+        item => String(item.id ?? item.Id) === value
+      );
       return site ? `${value} - ${site.address ?? site.Address}` : value;
     }
 
     if (key === 'assignedTo') {
-      const person = this.staff.find(item => String(item.id ?? item.Id) === value);
+      const person = this.staff.find(
+        item => String(item.id ?? item.Id) === value
+      );
       return person ? `${person.fullName ?? person.FullName}` : value;
     }
 
@@ -344,19 +373,28 @@ export class Workspace {
 
         this.fields = this.fields.map(field => {
           if (field.key === 'siteId') {
-            return { ...field, options: this.sites.map(site => String(site.id ?? site.Id)) };
+            return {
+              ...field,
+              options: this.sites.map(site => String(site.id ?? site.Id))
+            };
           }
 
           if (field.key === 'assignedTo') {
-            return { ...field, options: ['', ...this.staff.map(person => String(person.id ?? person.Id))] };
+            return {
+              ...field,
+              options: ['', ...this.staff.map(person => String(person.id ?? person.Id))]
+            };
           }
 
           return field;
         });
+
+        this.cdr.detectChanges();
       },
       error: error => {
         console.error('Job form options error:', error);
         this.errorMessage = 'Could not load sites or technicians for the job form.';
+        this.cdr.detectChanges();
       }
     });
   }
@@ -369,7 +407,9 @@ export class Workspace {
         value => String(value).toLowerCase().includes(q)
       );
 
-      const status = this.page === 'staff' ? row['isActive'] : row['status'];
+      const status = this.page === 'staff'
+        ? row['isActive']
+        : row['status'];
 
       return matches &&
         (this.filterValue === 'all' ||
@@ -388,24 +428,38 @@ export class Workspace {
       ...field,
       options: [...(field.options ?? [])]
     }));
+
     this.formData = {};
 
     for (const field of this.fields) {
-      if (field.key === 'date') this.formData[field.key] = new Date().toISOString().slice(0, 10);
-      else if (field.key === 'priority') this.formData[field.key] = 'normal';
-      else if (field.key === 'status') this.formData[field.key] = 'created';
-      else if (field.key === 'isActive') this.formData[field.key] = 'Active';
-      else this.formData[field.key] = '';
+      if (field.key === 'date') {
+        this.formData[field.key] = new Date().toISOString().slice(0, 10);
+      } else if (field.key === 'priority') {
+        this.formData[field.key] = 'normal';
+      } else if (field.key === 'status') {
+        this.formData[field.key] = 'created';
+      } else if (field.key === 'isActive') {
+        this.formData[field.key] = 'Active';
+      } else {
+        this.formData[field.key] = '';
+      }
     }
 
     if (this.page === 'staff') {
       this.fields = [
         ...this.fields,
-        { key: 'password', label: 'Password (minimum 8 characters)', type: 'password', required: true }
+        {
+          key: 'password',
+          label: 'Password (minimum 8 characters)',
+          type: 'password',
+          required: true
+        }
       ];
     }
 
-    if (this.page === 'jobs') this.loadJobFormOptions();
+    if (this.page === 'jobs') {
+      this.loadJobFormOptions();
+    }
 
     this.showForm = true;
   }
@@ -416,6 +470,7 @@ export class Workspace {
       ...field,
       options: [...(field.options ?? [])]
     }));
+
     this.formData = { ...row };
 
     if (this.page === 'staff') {
@@ -423,7 +478,9 @@ export class Workspace {
     }
 
     if (this.page === 'jobs') {
-      this.formData['assignedTo'] = row['assignedTo'] ? String(row['assignedTo']) : '';
+      this.formData['assignedTo'] = row['assignedTo']
+        ? String(row['assignedTo'])
+        : '';
       this.loadJobFormOptions();
     }
 
@@ -497,23 +554,28 @@ export class Workspace {
     if (!request) return;
 
     this.loading = true;
+
     request.subscribe({
       next: () => {
         this.loading = false;
         this.showForm = false;
         this.fields = this.configs[this.page].fields;
         this.loadApiData();
+        this.cdr.detectChanges();
       },
-     error: (error: any) =>  {
+      error: (error: any) => {
         this.loading = false;
         console.error('Save error:', error);
         alert('Could not save this record. Check your account permissions and API response.');
+        this.cdr.detectChanges();
       }
     });
   }
 
   private saveJob(data: Record<string, any>): void {
-    const assignedTo = data['assignedTo'] ? Number(data['assignedTo']) : null;
+    const assignedTo = data['assignedTo']
+      ? Number(data['assignedTo'])
+      : null;
 
     const payload: any = {
       title: data['title'],
@@ -592,24 +654,37 @@ export class Workspace {
 
     let request: any;
 
-    if (this.page === 'staff') request = this.api.deleteStaff(row.id);
-    else if (this.page === 'patients') request = this.api.deleteCustomer(row.id);
-    else if (this.page === 'sites') request = this.api.deleteSite(row.id);
-    else if (this.page === 'jobs') request = this.api.deleteJob(row.id);
-    else return;
+    if (this.page === 'staff') {
+      request = this.api.deleteStaff(row.id);
+    } else if (this.page === 'patients') {
+      request = this.api.deleteCustomer(row.id);
+    } else if (this.page === 'sites') {
+      request = this.api.deleteSite(row.id);
+    } else if (this.page === 'jobs') {
+      request = this.api.deleteJob(row.id);
+    } else {
+      return;
+    }
 
     this.loading = true;
 
     request.subscribe({
       next: () => {
         this.loading = false;
-        if (this.page === 'jobs') this.loadJobs();
-        else this.loadApiData();
+
+        if (this.page === 'jobs') {
+          this.loadJobs();
+        } else {
+          this.loadApiData();
+        }
+
+        this.cdr.detectChanges();
       },
       error: (error: any) => {
         this.loading = false;
         console.error('Delete error:', error);
         alert('Could not delete this record. Check whether it is still in use or your account permissions.');
+        this.cdr.detectChanges();
       }
     });
   }

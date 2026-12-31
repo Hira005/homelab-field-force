@@ -29,7 +29,10 @@ export interface Job {
 })
 export class JobService {
 
-  private apiUrl = 'http://localhost:5000/api/jobs';
+  private readonly apiBaseUrl =
+    `${window.location.protocol}//${window.location.hostname}:5000/api`;
+
+  private readonly apiUrl = `${this.apiBaseUrl}/jobs`;
 
   constructor(private http: HttpClient) {}
 
@@ -66,7 +69,7 @@ export class JobService {
 
   updateDuty(onDuty: boolean): Observable<{ onDuty: boolean }> {
     return this.http.post<{ onDuty: boolean }>(
-      'http://localhost:5000/api/duty',
+      `${this.apiBaseUrl}/duty`,
       { onDuty }
     );
   }
@@ -77,7 +80,7 @@ export class JobService {
     accuracy: number
   ): Observable<void> {
     return this.http.post<void>(
-      'http://localhost:5000/api/locations',
+      `${this.apiBaseUrl}/locations`,
       {
         latitude,
         longitude,
@@ -86,5 +89,4 @@ export class JobService {
       }
     );
   }
-
 }

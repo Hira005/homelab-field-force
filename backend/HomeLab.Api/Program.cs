@@ -100,14 +100,20 @@ builder.Services
 
 builder.Services.AddAuthorization();
 
-// ---- Let the Angular app (port 4200) call this API ----
+
+// ---- Allow Angular frontend on laptop and phone ----
 builder.Services.AddCors(options =>
 {
     options.AddDefaultPolicy(policy => policy
-        .WithOrigins("http://localhost:4200")
+        .WithOrigins(
+            "http://localhost:4200",
+            "http://localhost:4201",
+            "http://192.168.1.6:4201"
+        )
         .AllowAnyHeader()
         .AllowAnyMethod());
 });
+
 
 // ---- Swagger: the API documents itself ----
 builder.Services.AddEndpointsApiExplorer();

@@ -11,7 +11,7 @@ import { filter } from 'rxjs';
 export class App {
   currentPage = 'Sign in';
   isLoginPage = false;
-
+  isTechnicianPage = false;
   constructor(private router: Router) {
     this.updateTitle();
     this.router.events.pipe(filter(event => event instanceof NavigationEnd))
@@ -21,6 +21,7 @@ export class App {
   private updateTitle(): void {
     const path = this.router.url.split('?')[0].replace('/', '');
     this.isLoginPage = path === 'login' || path === '';
+    this.isTechnicianPage = path === 'technician' || path.startsWith('technician/');
     const titles: Record<string, string> = {
       '': 'Sign in', login: 'Sign in', dashboard: 'Dashboard',
       staff: 'Staff', patients: 'Patients', sites: 'Sites',

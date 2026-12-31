@@ -290,3 +290,25 @@
     padding: 15px;
   }
 }
+
+.logout-button {
+  background: #ffffff;
+  color: #d14b4b;
+  border: 1px solid #e5bcbc;
+  border-radius: 7px;
+  padding: 9px 15px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.logout-button:hover {
+  background: #fff3f3;
+  border-color: #d14b4b;
+}
+
+.logout-button:focus-visible {
+  outline: 2px solid #2876c7;
+  outline-offset: 3px;
+}

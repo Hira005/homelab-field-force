@@ -1,4 +1,4 @@
-
+﻿
 <section class="workspace">
   <header class="page-heading">
     <div>
@@ -6,20 +6,36 @@
       <h1>{{title}}</h1>
       <p>{{description}}</p>
     </div>
-    @if (!readOnly && page !== 'schedule') {
-      <button class="primary-btn" (click)="openAdd()">＋ Add {{ page === 'staff' ? 'Staff' : page === 'patients' ? 'Patient' : page === 'sites' ? 'Site' : 'Visit' }}</button>
+
+    @if (!readOnly && page !== 'schedule' && page !== 'history') {
+      <button class="primary-btn" (click)="openAdd()">
+        + Add {{ page === 'staff' ? 'Staff' : page === 'patients' ? 'Patient' : page === 'sites' ? 'Site' : 'Visit' }}
+      </button>
     }
   </header>
 
   <section class="toolbar">
-    <input class="search" type="search" placeholder="Search records..." [(ngModel)]="query" (ngModelChange)="applyFilter()">
+    <input
+      class="search"
+      type="search"
+      placeholder="Search records..."
+      [(ngModel)]="query"
+      (ngModelChange)="applyFilter()"
+    >
+
     @if (page === 'staff' || page === 'jobs') {
-      <select class="filter" [(ngModel)]="filterValue" (ngModelChange)="applyFilter()">
+      <select
+        class="filter"
+        [(ngModel)]="filterValue"
+        (ngModelChange)="applyFilter()"
+      >
         <option value="all">All {{page === 'staff' ? 'staff' : 'statuses'}}</option>
+
         @if (page === 'staff') {
           <option value="Active">Active</option>
           <option value="Inactive">Inactive</option>
         }
+
         @if (page === 'jobs') {
           <option value="created">Created</option>
           <option value="assigned">Assigned</option>
@@ -29,8 +45,17 @@
         }
       </select>
     }
+
     <span class="result-count">{{filtered.length}} records</span>
   </section>
+
+  @if (loading) {
+    <p class="demo-note">Loading records from the server...</p>
+  }
+
+  @if (errorMessage) {
+    <p class="demo-note">{{errorMessage}}</p>
+  }
 
   @if (showForm) {
     <section class="form-panel">
@@ -38,25 +63,46 @@
         <h2>{{editingId === null ? 'Add new record' : 'Edit record'}}</h2>
         <button class="close-btn" type="button" (click)="showForm=false">×</button>
       </div>
+
       <form (ngSubmit)="save()">
         <div class="form-grid">
           @for (field of fields; track field.key) {
-            <label>{{field.label}}
+            <label>
+              {{field.label}}
+
               @if (field.type === 'select') {
-                <select [name]="field.key" [(ngModel)]="formData[field.key]" [required]="!!field.required">
+                <select
+                  [name]="field.key"
+                  [(ngModel)]="formData[field.key]"
+                  [required]="!!field.required"
+                >
                   @for (option of (field.options ?? []); track option) {
-                    <option [value]="option">{{option}}</option>
+                    <option [value]="option">
+                      {{option === '' ? 'Unassigned' : optionLabel(field.key, option)}}
+                    </option>
                   }
                 </select>
               } @else {
-                <input [type]="field.type ?? 'text'" [name]="field.key" [(ngModel)]="formData[field.key]" [required]="!!field.required" [placeholder]="field.label">
+                <input
+                  [type]="field.type ?? 'text'"
+                  [name]="field.key"
+                  [(ngModel)]="formData[field.key]"
+                  [required]="!!field.required"
+                  [placeholder]="field.label"
+                >
               }
             </label>
           }
         </div>
+
         <div class="form-actions">
-          <button class="primary-btn" type="submit">{{editingId === null ? 'Save record' : 'Update record'}}</button>
-          <button class="secondary-btn" type="button" (click)="showForm=false">Cancel</button>
+          <button class="primary-btn" type="submit">
+            {{editingId === null ? 'Save record' : 'Update record'}}
+          </button>
+
+          <button class="secondary-btn" type="button" (click)="showForm=false">
+            Cancel
+          </button>
         </div>
       </form>
     </section>
@@ -70,6 +116,7 @@
             @for (column of columns; track column) {
               <th>{{label(column)}}</th>
             }
+
             @if (!readOnly) {
               <th class="actions-heading">Actions</th>
             }
@@ -81,10 +128,17 @@
             <tr>
               @for (column of columns; track column) {
                 <td>
-                  @if (column === 'status' || column === 'isActive' || column === 'role' || column === 'newStatus') {
-                    <span class="pill"
+                  @if (
+                    column === 'status' ||
+                    column === 'isActive' ||
+                    column === 'role' ||
+                    column === 'newStatus'
+                  ) {
+                    <span
+                      class="pill"
                       [class.good]="row[column] === 'completed' || row[column] === 'Active'"
-                      [class.bad]="row[column] === 'Inactive' || row[column] === 'failed'">
+                      [class.bad]="row[column] === 'Inactive' || row[column] === 'failed'"
+                    >
                       {{row[column]}}
                     </span>
                   } @else {
@@ -100,14 +154,23 @@
                       {{row['isActive'] === 'Active' ? 'Deactivate' : 'Activate'}}
                     </button>
                   }
-                  <button class="text-action" (click)="openEdit(row)">Edit</button>
-                  <button class="text-action danger" (click)="remove(row)">Delete</button>
+
+                  <button class="text-action" (click)="openEdit(row)">
+                    Edit
+                  </button>
+
+                  <button class="text-action danger" (click)="remove(row)">
+                    Delete
+                  </button>
                 </td>
               }
             </tr>
           } @empty {
             <tr>
-              <td class="empty" [attr.colspan]="columns.length + (readOnly ? 0 : 1)">
+              <td
+                class="empty"
+                [attr.colspan]="columns.length + (readOnly ? 0 : 1)"
+              >
                 No records found. Add a record or change your search.
               </td>
             </tr>
@@ -115,6 +178,9 @@
         </tbody>
       </table>
     </div>
-    <p class="demo-note">Demo mode · Changes are saved in this browser only. API integration will replace this local data layer.</p>
+
+    @if (['staff', 'patients', 'sites', 'jobs', 'schedule', 'history'].includes(page)) {
+      <p class="demo-note">Office API integration enabled.</p>
+    }
   </section>
 </section>

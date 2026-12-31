@@ -1,8 +1,9 @@
 
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { DatePipe } from '@angular/common';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { JobService, Job } from './job.service';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-technician',
@@ -28,11 +29,17 @@ export class Technician {
   locationMessage = '';
 
   constructor(
-    private jobService: JobService,
-    private cdr: ChangeDetectorRef
-  ) {
-    this.loadJobs();
-  }
+  private jobService: JobService,
+  private authService: AuthService,
+  private router: Router,
+  private cdr: ChangeDetectorRef
+) {
+  this.loadJobs();
+}
+logout(): void {
+  this.authService.logout();
+  this.router.navigateByUrl('/login');
+}
 
   toggleDuty(): void {
     this.isDutyLoading = true;

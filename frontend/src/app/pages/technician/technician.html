@@ -28,9 +28,17 @@
     </button>
 
     <div class="technician-profile">
-      <div class="avatar">T</div>
-      <span>{{ technicianName }}</span>
-    </div>
+  <div class="avatar">T</div>
+  <span>{{ technicianName }}</span>
+
+  <button
+    type="button"
+    class="logout-button"
+    (click)="logout()"
+  >
+    Logout
+  </button>
+</div>
   </header>
 
   @if (locationMessage) {

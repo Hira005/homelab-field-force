@@ -6,6 +6,7 @@ import { Login } from './pages/login/login';
 import { Technician } from './pages/technician/technician';
 import { JobDetails } from './pages/technician/job-details';
 import { officeAuthGuard } from './guards/office-auth.guard';
+import { technicianAuthGuard } from './guards/technician-auth-guard';
 
 export const routes: Routes = [
   { path: 'login', component: Login, data: { title: 'Sign in' } },
@@ -21,11 +22,13 @@ export const routes: Routes = [
   {
     path: 'technician',
     component: Technician,
+    canActivate: [technicianAuthGuard],
     data: { title: 'Technician Portal' }
   },
   {
     path: 'technician/jobs/:id',
     component: JobDetails,
+    canActivate: [technicianAuthGuard],
     data: { title: 'Job Details' }
   },
 

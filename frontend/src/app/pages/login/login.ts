@@ -61,7 +61,7 @@ export class Login {
           role !== 'admin' &&
           role !== 'planner'
         ) {
-          this.message = 'Your account has an unrecognized role.';
+          this.message = 'This account does not have portal access.';
           return;
         }
 

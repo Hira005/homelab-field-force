@@ -1,18 +1,25 @@
 
+* {
+  box-sizing: border-box;
+}
+
 .technician-page {
   min-height: 100vh;
   background: #f2f6fc;
   color: #243247;
   font-family: Arial, sans-serif;
+  width: 100%;
+  overflow-x: hidden;
 }
 
 .topbar {
-  height: 76px;
-  padding: 0 6%;
+  min-height: 76px;
+  padding: 12px 6%;
   background: #ffffff;
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto auto;
   align-items: center;
-  justify-content: space-between;
+  gap: 16px;
   border-bottom: 1px solid #e2eaf4;
   box-shadow: 0 2px 8px rgba(24, 48, 78, 0.03);
 }
@@ -22,11 +29,13 @@
   display: flex;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
 .brand-icon {
   width: 42px;
   height: 42px;
+  flex-shrink: 0;
   background: #2876c7;
   color: white;
   border-radius: 12px;
@@ -50,6 +59,7 @@
 .avatar {
   width: 36px;
   height: 36px;
+  flex-shrink: 0;
   border-radius: 50%;
   background: #e6f0fc;
   color: #2876c7;
@@ -58,7 +68,58 @@
   font-weight: bold;
 }
 
+.technician-profile span {
+  overflow-wrap: anywhere;
+}
+
+.duty-button,
+.logout-button,
+.job-footer button,
+.jobs-section > button {
+  min-height: 40px;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.duty-button {
+  background: #edf4fc;
+  color: #2876c7;
+  border: 1px solid #d7e6f7;
+  border-radius: 7px;
+  padding: 9px 13px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.duty-button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.logout-button {
+  background: #ffffff;
+  color: #d14b4b;
+  border: 1px solid #e5bcbc;
+  border-radius: 7px;
+  padding: 9px 15px;
+  font-size: 12px;
+  font-weight: 600;
+  transition: 0.2s ease;
+}
+
+.logout-button:hover {
+  background: #fff3f3;
+  border-color: #d14b4b;
+}
+
+.logout-button:focus-visible,
+button:focus-visible {
+  outline: 2px solid #2876c7;
+  outline-offset: 3px;
+}
+
 .content {
+  width: 100%;
   max-width: 1150px;
   margin: 0 auto;
   padding: 40px 24px;
@@ -100,12 +161,13 @@
 
 .summary {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 18px;
   margin-bottom: 38px;
 }
 
 .summary-card {
+  min-width: 0;
   background: white;
   padding: 22px;
   border-radius: 12px;
@@ -132,12 +194,14 @@
   border-radius: 14px;
   padding: 26px;
   box-shadow: 0 3px 14px rgba(24, 48, 78, 0.035);
+  min-width: 0;
 }
 
 .section-heading {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 12px;
   margin-bottom: 22px;
 }
 
@@ -154,6 +218,7 @@
 }
 
 .job-count {
+  flex-shrink: 0;
   background: #eaf2fc;
   color: #2876c7;
   padding: 8px 13px;
@@ -168,6 +233,7 @@
 }
 
 .job-card {
+  min-width: 0;
   border: 1px solid #e2eaf4;
   border-radius: 11px;
   padding: 20px;
@@ -207,6 +273,7 @@
 }
 
 .priority {
+  flex-shrink: 0;
   background: #edf2f8;
   color: #687586;
   padding: 6px 12px;
@@ -223,6 +290,7 @@
   margin: 18px 0;
   color: #687586;
   font-size: 13px;
+  overflow-wrap: anywhere;
 }
 
 .job-address span {
@@ -247,7 +315,6 @@
   border: none;
   border-radius: 7px;
   padding: 10px 15px;
-  cursor: pointer;
   transition: background 0.2s;
 }
 
@@ -255,9 +322,90 @@
   background: #1d5fa5;
 }
 
+.error-message {
+  color: #c14b4b;
+  overflow-wrap: anywhere;
+}
+
+/* Tablet */
+@media (max-width: 900px) {
+  .topbar {
+    padding: 12px 20px;
+    gap: 10px;
+  }
+
+  .content {
+    padding: 30px 20px;
+  }
+}
+
+/* Mobile */
 @media (max-width: 650px) {
   .topbar {
-    padding: 0 18px;
+    height: auto;
+    min-height: unset;
+    padding: 14px 16px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "brand profile"
+      "duty share";
+    gap: 14px 10px;
+  }
+
+  .brand {
+    grid-area: brand;
+    gap: 8px;
+  }
+
+  .brand-icon {
+    width: 36px;
+    height: 36px;
+    font-size: 19px;
+    border-radius: 9px;
+  }
+
+  .brand h2 {
+    font-size: 17px;
+  }
+
+  .brand span {
+    font-size: 8px;
+    letter-spacing: 1px;
+  }
+
+  .technician-profile {
+    grid-area: profile;
+    justify-self: end;
+    gap: 6px;
+  }
+
+  .technician-profile .avatar {
+    width: 30px;
+    height: 30px;
+  }
+
+  .technician-profile span {
+    font-size: 12px;
+  }
+
+  .logout-button {
+    padding: 8px 9px;
+    font-size: 11px;
+  }
+
+  .topbar > .duty-button:nth-of-type(1) {
+    grid-area: duty;
+  }
+
+  .topbar > .duty-button:nth-of-type(2) {
+    grid-area: share;
+  }
+
+  .duty-button {
+    width: 100%;
+    min-width: 0;
+    padding: 10px 5px;
+    font-size: 11px;
   }
 
   .content {
@@ -267,48 +415,132 @@
   .welcome-section {
     align-items: flex-start;
     flex-direction: column;
+    gap: 12px;
+    margin-bottom: 22px;
   }
 
   .welcome-section h1 {
     font-size: 23px;
+    line-height: 1.3;
+  }
+
+  .welcome-section p {
+    font-size: 14px;
+  }
+
+  .date-card {
+    padding: 11px 14px;
+    font-size: 12px;
   }
 
   .summary {
-    grid-template-columns: 1fr;
-    gap: 10px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 24px;
   }
 
   .summary-card {
-    padding: 16px;
+    padding: 13px 10px;
+    gap: 8px;
+    border-radius: 10px;
+  }
+
+  .summary-card span {
+    font-size: 11px;
+  }
+
+  .summary-card strong {
+    font-size: 23px;
   }
 
   .jobs-section {
-    padding: 17px;
+    padding: 17px 14px;
+  }
+
+  .section-heading {
+    align-items: flex-start;
+    margin-bottom: 18px;
+  }
+
+  .section-heading h2 {
+    font-size: 18px;
+  }
+
+  .section-heading p {
+    font-size: 12px;
+  }
+
+  .job-count {
+    font-size: 10px;
+    padding: 7px 9px;
   }
 
   .job-card {
     padding: 15px;
   }
+
+  .job-main {
+    align-items: flex-start;
+  }
+
+  .job-card h3 {
+    font-size: 15px;
+    line-height: 1.4;
+  }
+
+  .job-address {
+    line-height: 1.5;
+    font-size: 12px;
+  }
+
+  .job-footer button {
+    padding: 10px 11px;
+    font-size: 12px;
+  }
 }
 
-.logout-button {
-  background: #ffffff;
-  color: #d14b4b;
-  border: 1px solid #e5bcbc;
-  border-radius: 7px;
-  padding: 9px 15px;
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: 0.2s ease;
-}
+/* Small phones */
+@media (max-width: 380px) {
+  .topbar {
+    padding: 12px 10px;
+    gap: 12px 6px;
+  }
 
-.logout-button:hover {
-  background: #fff3f3;
-  border-color: #d14b4b;
-}
+  .brand {
+    gap: 6px;
+  }
 
-.logout-button:focus-visible {
-  outline: 2px solid #2876c7;
-  outline-offset: 3px;
+  .brand h2 {
+    font-size: 15px;
+  }
+
+  .technician-profile {
+    gap: 5px;
+  }
+
+  .technician-profile span {
+    font-size: 10px;
+  }
+
+  .logout-button {
+    padding: 7px 6px;
+    font-size: 10px;
+  }
+
+  .summary-card {
+    padding: 11px 7px;
+  }
+
+  .summary-card span {
+    font-size: 10px;
+  }
+
+  .section-heading {
+    flex-wrap: wrap;
+  }
+
+  .job-main,
+  .job-footer {
+    align-items: flex-start;
+  }
 }

@@ -1,3 +1,4 @@
+
 import { Component, ChangeDetectorRef } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -21,9 +22,11 @@ export class JobDetails {
   sampleId = '';
   notes = '';
   selectedPhotos: File[] = [];
-  selectedSignature: File | null = null;
   reportSubmitted = false;
+
   private jobId: number;
+  private isDrawing = false;
+  isSignatureEmpty = true;
 
   constructor(
     private route: ActivatedRoute,
@@ -53,7 +56,8 @@ export class JobDetails {
       },
       error: (error) => {
         console.error('JOB DETAILS ERROR:', error);
-        this.errorMessage = error.error?.title || 'Unable to load job details.';
+        this.errorMessage =
+          error.error?.title || 'Unable to load job details.';
         this.isLoading = false;
         this.cdr.detectChanges();
       }
@@ -69,6 +73,7 @@ export class JobDetails {
       this.errorMessage = 'Please provide a reason for failing this job.';
       return;
     }
+
     this.performAction(() =>
       this.jobService.failJob(this.jobId, this.failReason.trim())
     );
@@ -79,50 +84,128 @@ export class JobDetails {
     this.selectedPhotos = Array.from(input.files || []);
   }
 
-  onSignatureSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.selectedSignature = input.files?.[0] || null;
+  startDrawing(event: PointerEvent): void {
+    const canvas = event.currentTarget as HTMLCanvasElement;
+    const context = canvas.getContext('2d');
+
+    if (!context) return;
+
+    this.isDrawing = true;
+    canvas.setPointerCapture(event.pointerId);
+
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+
+    context.beginPath();
+    context.moveTo(
+      (event.clientX - rect.left) * scaleX,
+      (event.clientY - rect.top) * scaleY
+    );
   }
 
-  submitReport(event: Event): void {
+  drawSignature(event: PointerEvent): void {
+    if (!this.isDrawing) return;
+
+    const canvas = event.currentTarget as HTMLCanvasElement;
+    const context = canvas.getContext('2d');
+
+    if (!context) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const scaleX = canvas.width / rect.width;
+    const scaleY = canvas.height / rect.height;
+
+    context.lineWidth = 2.5;
+    context.lineCap = 'round';
+    context.lineJoin = 'round';
+    context.strokeStyle = '#172b4d';
+
+    context.lineTo(
+      (event.clientX - rect.left) * scaleX,
+      (event.clientY - rect.top) * scaleY
+    );
+
+    context.stroke();
+
+    this.isSignatureEmpty = false;
+  }
+
+  stopDrawing(): void {
+    this.isDrawing = false;
+  }
+
+  clearSignature(canvas: HTMLCanvasElement): void {
+    const context = canvas.getContext('2d');
+
+    if (!context) return;
+
+    context.clearRect(0, 0, canvas.width, canvas.height);
+    this.isSignatureEmpty = true;
+  }
+
+  submitReport(event: Event, canvas: HTMLCanvasElement): void {
     event.preventDefault();
 
     if (!this.sampleId.trim() || !this.notes.trim()) {
       this.errorMessage = 'Please enter the sample ID and notes.';
       return;
     }
+
     if (this.selectedPhotos.length === 0) {
       this.errorMessage = 'Please select at least one job photo.';
       return;
     }
-    if (!this.selectedSignature) {
-      this.errorMessage = 'Please select a signature image.';
+
+    if (this.isSignatureEmpty) {
+      this.errorMessage = 'Please obtain the customer signature.';
       return;
     }
-
-    const report = new FormData();
-    report.append('sampleId', this.sampleId.trim());
-    report.append('notes', this.notes.trim());
-    this.selectedPhotos.forEach(photo => report.append('photos', photo));
-    report.append('signature', this.selectedSignature);
 
     this.isSaving = true;
     this.errorMessage = '';
     this.successMessage = '';
 
-    this.jobService.submitReport(this.jobId, report).subscribe({
-      next: () => {
+    canvas.toBlob((blob) => {
+      if (!blob) {
         this.isSaving = false;
-        this.reportSubmitted = true;
-        this.successMessage = 'Job report submitted successfully.';
+        this.errorMessage = 'Unable to process the signature.';
         this.cdr.detectChanges();
-      },
-      error: (error) => {
-        this.isSaving = false;
-        this.errorMessage = error.error?.title || 'Unable to submit the job report.';
-        this.cdr.detectChanges();
+        return;
       }
-    });
+
+      const signatureFile = new File(
+        [blob],
+        'customer-signature.png',
+        { type: 'image/png' }
+      );
+
+      const report = new FormData();
+
+      report.append('sampleId', this.sampleId.trim());
+      report.append('notes', this.notes.trim());
+
+      this.selectedPhotos.forEach(photo => {
+        report.append('photos', photo);
+      });
+
+      report.append('signature', signatureFile);
+
+      this.jobService.submitReport(this.jobId, report).subscribe({
+        next: () => {
+          this.isSaving = false;
+          this.reportSubmitted = true;
+          this.successMessage = 'Job report submitted successfully.';
+          this.cdr.detectChanges();
+        },
+        error: (error) => {
+          this.isSaving = false;
+          this.errorMessage =
+            error.error?.title || 'Unable to submit the job report.';
+          this.cdr.detectChanges();
+        }
+      });
+    }, 'image/png');
   }
 
   completeJob(): void {
@@ -130,6 +213,7 @@ export class JobDetails {
       this.errorMessage = 'Please submit the job report first.';
       return;
     }
+
     this.performAction(() => this.jobService.completeJob(this.jobId));
   }
 
@@ -147,7 +231,8 @@ export class JobDetails {
       },
       error: (error) => {
         this.isSaving = false;
-        this.errorMessage = error.error?.title || 'Unable to update job status.';
+        this.errorMessage =
+          error.error?.title || 'Unable to update job status.';
         this.cdr.detectChanges();
       }
     });

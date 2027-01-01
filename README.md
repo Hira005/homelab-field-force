@@ -59,6 +59,7 @@ cd homelab-field-force
    ```
    mysql -u homelab -p < backend/database/schema.sql
    mysql -u homelab -p < backend/database/seed.sql
+   mysql -u homelab -p < backend/database/demo-data.sql
    ```
    You can also open both files in MySQL Workbench and run them, `schema.sql` first.
 
@@ -88,7 +89,7 @@ It listens on `http://localhost:5000`. Open **http://localhost:5000/swagger** to
 
 ### 5. Run the Angular app
 
-> Persons 3 and 4: fill in this section with the exact commands for the frontend (folder, `npm install`, `ng serve`, and the URL).
+> frontend/package.json are npm install, then npm start (or ng serve), then http://localhost:4200.
 
 The Angular app runs on `http://localhost:4200`. The API already allows calls from that address.
 

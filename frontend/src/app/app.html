@@ -1,4 +1,4 @@
-@if (isLoginPage || isTechnicianPage) {
+﻿@if (isLoginPage || isTechnicianPage) {
   <router-outlet />
 } @else {
   <div class="app-layout">
@@ -16,15 +16,17 @@
         <a class="nav-item" routerLink="/jobs" routerLinkActive="active"><span>▤</span> Jobs & Visits</a>
         <a class="nav-item" routerLink="/schedule" routerLinkActive="active"><span>▦</span> Schedule</a>
         <a class="nav-item" routerLink="/history" routerLinkActive="active"><span>◷</span> Job History</a>
+        <a class="nav-item" routerLink="/map" routerLinkActive="active"><span>Map</span> Live Map</a>
       </div>
       <div class="sidebar-footer"><strong>HomeLab Management</strong><small>Office Portal · Demo mode</small></div>
     </aside>
     <section class="main-area">
       <header class="topbar">
         <div><p class="eyebrow">HOMELAB / OFFICE</p><h2>{{ currentPage }}</h2></div>
-        <div class="profile"><span class="avatar">A</span><span><strong>Admin User</strong><small>Administrator</small></span></div>
+        <div class="profile"><span class="avatar">A</span><span><strong>Admin User</strong><small>Administrator</small></span><button class="logout-btn" type="button" (click)="logout()">Logout</button></div>
       </header>
       <main class="page-content"><router-outlet /></main>
     </section>
   </div>
 }
+

@@ -1,4 +1,5 @@
-﻿import { Injectable, inject } from '@angular/core';
+﻿
+import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
@@ -99,5 +100,10 @@ export class OfficeApiService {
   // JOB HISTORY
   getJobHistory(jobId: number): Observable<any[]> {
     return this.http.get<any[]>(`${this.baseUrl}/jobs/${jobId}/history`);
+  }
+
+  // LIVE MAP
+  getCurrentLocations(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.baseUrl}/locations/current`);
   }
 }

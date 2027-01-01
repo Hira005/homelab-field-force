@@ -1,0 +1,61 @@
+
+<div class="live-map-page">
+
+  <div class="map-heading">
+    <div>
+      <h2>Technician Live Map</h2>
+      <p>Monitor current locations of on-duty technicians.</p>
+    </div>
+
+    <button type="button" (click)="loadLocations()">
+      Refresh Locations
+    </button>
+  </div>
+
+  <div class="map-stats">
+    <div class="stat-card">
+      <span>Total On-Duty Technicians</span>
+      <strong>{{ technicians.length }}</strong>
+    </div>
+
+    <div class="stat-card">
+      <span>Last Refresh</span>
+      <strong>{{ loading ? 'Loading...' : 'Automatic / 15 sec' }}</strong>
+    </div>
+  </div>
+
+  @if (errorMessage) {
+    <div class="message error">{{ errorMessage }}</div>
+  }
+
+  @if (!loading && !errorMessage && technicians.length === 0) {
+    <div class="message">
+      No technician locations available right now.
+      Technicians must be on duty and send their location.
+    </div>
+  }
+
+  <div id="live-map-container"></div>
+
+  <div class="technician-section">
+    <h3>Technician Locations</h3>
+
+    @if (technicians.length > 0) {
+      <div class="technician-list">
+        @for (technician of technicians; track technician.userId) {
+          <div class="technician-card">
+            <div>
+              <strong>{{ technician.fullName }}</strong>
+              <p>{{ technician.currentJobTitle || 'No active job' }}</p>
+              <small>Last update: {{ formatTime(technician.recordedAt) }}</small>
+            </div>
+            <span class="location-status">On Duty</span>
+          </div>
+        }
+      </div>
+    } @else {
+      <p class="empty-list">No technician data to display.</p>
+    }
+  </div>
+
+</div>

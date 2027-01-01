@@ -1,5 +1,4 @@
-﻿
-@if (isLoginPage) {
+﻿@if (isLoginPage || isTechnicianPage) {
   <router-outlet />
 } @else {
   <div class="app-layout">
@@ -8,76 +7,25 @@
         <span class="brand-icon">H</span>
         <span><strong>HomeLab</strong><small>OFFICE PORTAL</small></span>
       </a>
-
       <div class="nav-section">
         <p class="nav-heading">WORKSPACE</p>
-
-        <a class="nav-item" routerLink="/dashboard" routerLinkActive="active">
-          <span>Γûª</span> Dashboard
-        </a>
-
-        <a class="nav-item" routerLink="/staff" routerLinkActive="active">
-          <span>ΓÖÖ</span> Staff
-        </a>
-
-        <a class="nav-item" routerLink="/patients" routerLinkActive="active">
-          <span>ΓÖí</span> Patients
-        </a>
-
-        <a class="nav-item" routerLink="/sites" routerLinkActive="active">
-          <span>Γîû</span> Sites
-        </a>
-
-        <a class="nav-item" routerLink="/jobs" routerLinkActive="active">
-          <span>Γûñ</span> Jobs & Visits
-        </a>
-
-        <a class="nav-item" routerLink="/schedule" routerLinkActive="active">
-          <span>Γûª</span> Schedule
-        </a>
-
-        <a class="nav-item" routerLink="/history" routerLinkActive="active">
-          <span>Γù╖</span> Job History
-        </a>
-
-        <a class="nav-item" routerLink="/map" routerLinkActive="active">
-          <span>Γîû</span> Live Map
-        </a>
+        <a class="nav-item" routerLink="/dashboard" routerLinkActive="active"><span>▦</span> Dashboard</a>
+        <a class="nav-item" routerLink="/staff" routerLinkActive="active"><span>♙</span> Staff</a>
+        <a class="nav-item" routerLink="/patients" routerLinkActive="active"><span>♡</span> Patients</a>
+        <a class="nav-item" routerLink="/sites" routerLinkActive="active"><span>⌖</span> Sites</a>
+        <a class="nav-item" routerLink="/jobs" routerLinkActive="active"><span>▤</span> Jobs & Visits</a>
+        <a class="nav-item" routerLink="/schedule" routerLinkActive="active"><span>▦</span> Schedule</a>
+        <a class="nav-item" routerLink="/history" routerLinkActive="active"><span>◷</span> Job History</a>
+        <a class="nav-item" routerLink="/map" routerLinkActive="active"><span>Map</span> Live Map</a>
       </div>
-
-      <div class="sidebar-footer">
-        <strong>HomeLab Management</strong>
-        <small>Office Portal ┬╖ Demo mode</small>
-      </div>
+      <div class="sidebar-footer"><strong>HomeLab Management</strong><small>Office Portal · Demo mode</small></div>
     </aside>
-
     <section class="main-area">
       <header class="topbar">
-        <div>
-          <p class="eyebrow">HOMELAB / OFFICE</p>
-          <h2>{{ currentPage }}</h2>
-        </div>
-
-        <div class="profile">
-          <span class="avatar">A</span>
-
-          <span>
-            <strong>Admin User</strong>
-            <small>Administrator</small>
-          </span>
-
-          <button
-            class="logout-btn"
-            type="button"
-            (click)="logout()">
-            Logout
-          </button>
-        </div>
+        <div><p class="eyebrow">HOMELAB / OFFICE</p><h2>{{ currentPage }}</h2></div>
+        <div class="profile"><span class="avatar">A</span><span><strong>Admin User</strong><small>Administrator</small></span><button class="logout-btn" type="button" (click)="logout()">Logout</button></div>
       </header>
-
-      <main class="page-content">
-        <router-outlet />
-      </main>
+      <main class="page-content"><router-outlet /></main>
     </section>
   </div>
 }

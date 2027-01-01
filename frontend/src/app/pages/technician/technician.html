@@ -1,0 +1,138 @@
+
+<div class="technician-page">
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-icon">H</div>
+      <div>
+        <h2>HomeLab</h2>
+        <span>FIELD PORTAL</span>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      class="duty-button"
+      [disabled]="isDutyLoading"
+      (click)="toggleDuty()"
+    >
+      {{ isDutyLoading ? 'Updating...' : (onDuty ? 'On Duty' : 'Off Duty') }}
+    </button>
+
+    <button
+      type="button"
+      class="duty-button"
+      [disabled]="!onDuty"
+      (click)="shareLocation()"
+    >
+      Share My Location
+    </button>
+
+    <div class="technician-profile">
+  <div class="avatar">T</div>
+  <span>{{ technicianName }}</span>
+
+  <button
+    type="button"
+    class="logout-button"
+    (click)="logout()"
+  >
+    Logout
+  </button>
+</div>
+  </header>
+
+  @if (locationMessage) {
+    <p class="error-message">{{ locationMessage }}</p>
+  }
+
+  <main class="content">
+    <section class="welcome-section">
+      <div>
+        <p class="eyebrow">TECHNICIAN WORKSPACE</p>
+        <h1>Good day, {{ technicianName }}!</h1>
+        <p>Here is your work schedule for today.</p>
+      </div>
+
+      <div class="date-card">
+        {{ today | date:'EEEE, dd MMM yyyy' }}
+      </div>
+    </section>
+
+    <section class="summary">
+      <div class="summary-card">
+        <span>Total Jobs</span>
+        <strong>{{ jobs.length }}</strong>
+      </div>
+
+      <div class="summary-card">
+        <span>Assigned</span>
+        <strong>{{ assignedCount }}</strong>
+      </div>
+
+      <div class="summary-card">
+        <span>Completed</span>
+        <strong>{{ completedCount }}</strong>
+      </div>
+    </section>
+
+    <section class="jobs-section">
+      <div class="section-heading">
+        <div>
+          <h2>Today's Jobs</h2>
+          <p>Your assigned visits for today.</p>
+        </div>
+
+        <span class="job-count">{{ jobs.length }} Jobs</span>
+      </div>
+
+      @if (isLoading) {
+        <p>Loading your jobs...</p>
+      } @else if (errorMessage) {
+        <p class="error-message">{{ errorMessage }}</p>
+        <button type="button" (click)="loadJobs()">Retry</button>
+      } @else if (jobs.length === 0) {
+        <p>No jobs assigned for today.</p>
+      } @else {
+        <div class="jobs-list">
+          @for (job of jobs; track job.id) {
+            <article class="job-card">
+              <div class="job-main">
+                <div>
+                  <span class="job-time">
+                    {{ job.windowStart }} – {{ job.windowEnd }}
+                  </span>
+
+                  <h3>{{ job.title }}</h3>
+                  <p>{{ job.contactName }}</p>
+                </div>
+
+                <span
+                  class="priority"
+                  [class.high]="job.priority === 'high'"
+                >
+                  {{ job.priority }}
+                </span>
+              </div>
+
+              <div class="job-address">
+                <span>⌖</span>
+                {{ job.siteAddress }}
+              </div>
+
+              <div class="job-footer">
+                <span class="status">{{ job.status }}</span>
+
+                <button
+                  type="button"
+                  [routerLink]="['/technician/jobs', job.id]"
+                >
+                  View Details →
+                </button>
+              </div>
+            </article>
+          }
+        </div>
+      }
+    </section>
+  </main>
+</div>

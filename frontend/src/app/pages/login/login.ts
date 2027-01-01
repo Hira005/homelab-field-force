@@ -1,4 +1,5 @@
-﻿import { Component } from '@angular/core';
+
+import { Component } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { AuthService } from '../../services/auth.service';
@@ -53,15 +54,27 @@ export class Login {
       next: (response) => {
         this.isLoading = false;
 
-        if (response.user.role !== 'admin' && response.user.role !== 'planner') {
-          this.message = 'This account does not have office portal access.';
+        const role = response.user.role;
+
+        if (
+          role !== 'field_staff' &&
+          role !== 'admin' &&
+          role !== 'planner'
+        ) {
+          this.message = 'This account does not have portal access.';
           return;
         }
 
         sessionStorage.setItem('token', response.token);
         sessionStorage.setItem('user', JSON.stringify(response.user));
-        this.router.navigateByUrl('/dashboard');
+
+        if (role === 'field_staff') {
+          this.router.navigateByUrl('/technician');
+        } else {
+          this.router.navigateByUrl('/dashboard');
+        }
       },
+
       error: (error) => {
         this.isLoading = false;
         this.message = error.error?.title

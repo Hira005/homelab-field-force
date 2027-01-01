@@ -1,5 +1,5 @@
 
-import { Component, ChangeDetectorRef } from '@angular/core';
+import { Component, ChangeDetectorRef, OnDestroy } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { JobService, Job } from './job.service';
@@ -12,10 +12,10 @@ import { AuthService } from '../../services/auth.service';
   templateUrl: './technician.html',
   styleUrl: './technician.css'
 })
-export class Technician {
+export class Technician implements OnDestroy {
   technicianName = JSON.parse(
-  sessionStorage.getItem('user') || '{}'
-).fullName || 'Technician';
+    sessionStorage.getItem('user') || '{}'
+  ).fullName || 'Technician';
 
   onDuty = false;
   isDutyLoading = false;
@@ -28,18 +28,27 @@ export class Technician {
 
   locationMessage = '';
 
+  private locationTimer: ReturnType<typeof setInterval> | null = null;
+  private isLocationRequesting = false;
+
   constructor(
-  private jobService: JobService,
-  private authService: AuthService,
-  private router: Router,
-  private cdr: ChangeDetectorRef
-) {
-  this.loadJobs();
-}
-logout(): void {
-  this.authService.logout();
-  this.router.navigateByUrl('/login');
-}
+    private jobService: JobService,
+    private authService: AuthService,
+    private router: Router,
+    private cdr: ChangeDetectorRef
+  ) {
+    this.loadJobs();
+  }
+
+  ngOnDestroy(): void {
+    this.stopAutomaticLocationSharing();
+  }
+
+  logout(): void {
+    this.stopAutomaticLocationSharing();
+    this.authService.logout();
+    this.router.navigateByUrl('/login');
+  }
 
   toggleDuty(): void {
     this.isDutyLoading = true;
@@ -50,8 +59,11 @@ logout(): void {
         this.onDuty = response.onDuty;
         this.isDutyLoading = false;
 
-        if (!this.onDuty) {
-          this.locationMessage = '';
+        if (this.onDuty) {
+          this.startAutomaticLocationSharing();
+        } else {
+          this.stopAutomaticLocationSharing();
+          this.locationMessage = 'Location sharing stopped.';
         }
 
         this.cdr.markForCheck();
@@ -64,23 +76,47 @@ logout(): void {
     });
   }
 
+  startAutomaticLocationSharing(): void {
+    this.stopAutomaticLocationSharing();
+
+    this.shareLocation();
+
+    this.locationTimer = setInterval(() => {
+      if (this.onDuty) {
+        this.shareLocation();
+      }
+    }, 30000);
+  }
+
+  stopAutomaticLocationSharing(): void {
+    if (this.locationTimer !== null) {
+      clearInterval(this.locationTimer);
+      this.locationTimer = null;
+    }
+  }
+
   shareLocation(): void {
     if (!navigator.geolocation) {
       this.locationMessage =
         'Location sharing is not supported by your browser.';
+      this.cdr.markForCheck();
       return;
     }
 
-    if (!this.onDuty) {
-      this.locationMessage =
-        'Please turn on duty before sharing your location.';
+    if (!this.onDuty || this.isLocationRequesting) {
       return;
     }
 
-    this.locationMessage = 'Requesting location permission...';
+    this.isLocationRequesting = true;
+    this.locationMessage = 'Getting your current location...';
 
     navigator.geolocation.getCurrentPosition(
       (position) => {
+        if (!this.onDuty) {
+          this.isLocationRequesting = false;
+          return;
+        }
+
         const { latitude, longitude, accuracy } = position.coords;
 
         this.jobService.sendLocation(
@@ -90,17 +126,20 @@ logout(): void {
         ).subscribe({
           next: () => {
             this.locationMessage = 'Location shared successfully.';
+            this.isLocationRequesting = false;
             this.cdr.markForCheck();
           },
           error: () => {
             this.locationMessage = 'Unable to send your location.';
+            this.isLocationRequesting = false;
             this.cdr.markForCheck();
           }
         });
       },
       () => {
+        this.isLocationRequesting = false;
         this.locationMessage =
-          'Location permission was denied or unavailable.';
+          'Location permission denied or unavailable.';
         this.cdr.markForCheck();
       }
     );
